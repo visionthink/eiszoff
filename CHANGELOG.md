@@ -1,5 +1,9 @@
 # Versionen von Eiszoff
 
+## 1.3 (25.12.2026)
+
+- Aufgeräumtes Startmenü mit Teamkarten
+
 ## 1.2 (25.12.2026)
 
 - Figur wechseln zu Beginn des Zuges (Tab oder „⇄ Figur“)
