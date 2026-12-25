@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#14213d">
 <title>Eiszoff</title>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#12243f;font-family:system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
@@ -46,10 +47,14 @@ summary{cursor:pointer;font-weight:700;padding:6px}
   <button id="left" aria-label="nach links">◀</button>
   <button id="right" aria-label="nach rechts">▶</button>
   <button id="jump">Sprung</button>
+  <button id="ropeUp" aria-label="Seil kürzer" style="display:none">▲</button>
+  <button id="ropeDown" aria-label="Seil länger" style="display:none">▼</button>
 </div>
 <div class="bar" id="weap">
   <button id="snd" aria-label="Ton an oder aus">🔊</button>
   <button id="fuse"></button>
+  <button id="dropBomb" style="display:none">Bombe ↓</button>
+  <button id="dropBarrel" style="display:none">Fass ↓</button>
   <button id="full" aria-label="Vollbild">⛶</button>
   <button id="map">Karte</button>
   <button id="wbtn" class="on">Schneeball</button>
@@ -95,8 +100,14 @@ const WEAP=[
  {name:'Schneeloch',info:'an einen Ort springen',target:1,n:2},
  {name:'Eisblock',info:'Brücke, Neigung 1–5',target:1,n:3},
  {name:'Riesen-Schneemann',info:'fällt vom Himmel',target:1,n:1},
- {name:'Aussetzen',info:'Zug beenden'}
+ {name:'Aussetzen',info:'Zug beenden'},
+ {name:'Enterhaken',info:'nach oben zielen: schwingen mit ← →, Seil mit ↑ ↓, Leertaste lässt los',n:5},
+ {name:'Bungee-Seil',info:'über eine Kante laufen oder springen, Leertaste lässt los',n:3}
 ];
+const BUNGEE=15;
+let bungeeAt=null,bungeeUsed=false;
+const HOOK=14,HOOKMAX=560;
+let rope=null,ropeUsed=false,prevWeapon=0;
 
 let mask,units,shot=[],parts=[],props=[],decor=[],ice=[],ammo,turn,team,idx,wind=0,timeLeft,phase='menu',weapon=0,lastWeapon=[0,0],
  aim=null,walk=0,settle=0,t=0,flash=0,angle=45,shake=0,charge=null,retreat=0,fuseSec=3,tiltT=0,tilt=0,keys=false,
@@ -367,11 +378,15 @@ function reset(){
   for(let i=0;i<9;i++)props.push({...place(units.concat(props),200),vx:0,vy:0,kind:'mine',fuse:0});
   for(let i=0;i<7;i++)props.push({...place(units.concat(props),150),vx:0,vy:0,kind:'barrel',fuse:0});
   ammo=[0,1].map(()=>WEAP.map(w=>w.n??Infinity));
-  idx=[-1,-1];team=1;lastWeapon=[0,0];zoom=1;overview=false;free=null;fingers.clear();tap=null;
+  idx=[-1,-1];team=1;lastWeapon=[0,0];rope=null;ropeUsed=false;bungeeUsed=false;bungeeAt=null;prevWeapon=0;zoom=1;overview=false;free=null;fingers.clear();tap=null;
   nextTurn();cam.x=turn.x;cam.y=turn.y;
 }
 function say(txt){msg={txt,life:150}}
 function nextTurn(){
+  if(ropeUsed){ammo[team][HOOK]--;ropeUsed=false}
+  if(bungeeUsed){ammo[team][BUNGEE]--;bungeeUsed=false}
+  bungeeAt=null;
+  dropRope();
   const left=[0,1].map(tm=>units.some(u=>u.alive&&u.team===tm));
   if(!left[0]||!left[1])return gameOver(left);
   turns++;
@@ -398,11 +413,11 @@ function gameOver(left){
 // ---------- Waffen ----------
 function setWeapon(n){
   if(!ammo||ammo[team][n]<=0)return;
-  weapon=n;lastWeapon[team]=n;shells=0;charge=null;target=null;
+  if(n!==HOOK&&n!==BUNGEE){lastWeapon[team]=n;prevWeapon=n}weapon=n;shells=0;charge=null;target=null;
   cursor=WEAP[n].target&&turn?{x:turn.x+turn.face*200,y:turn.y-160}:null;
   $('wbtn').textContent=WEAP[n].name+(isFinite(ammo[team][n])?' ('+ammo[team][n]+')':'');
 }
-const ROWS=[[0,1,2,7],[4,5,9,3,8],[6,12],[10,11,13]];
+const ROWS=[[0,1,2,7],[4,5,9,3,8],[6,12],[14,15,10,11,13]];
 let sel=0,icons=null;
 function makeIcons(){ // Symbole einmal zeichnen
   const game=ctx;
@@ -422,9 +437,78 @@ function makeIcons(){ // Symbole einmal zeichnen
     if(i===11){ctx.rotate(-.35);ctx.fillStyle='#aee0fb';ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.fillRect(-25,-8,50,16);ctx.strokeRect(-25,-8,50,16)}
     if(i===12)ctxScale(.34,()=>snowman(0,24));
     if(i===13){label('Zz',0,10,'#bfeaff',32)}
+    if(i===14)ctxScale(1.3,()=>{ctx.strokeStyle='#c08a55';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-18,19);ctx.lineTo(6,-5);ctx.stroke();hookHead(8,-7,.79)});
+    if(i===15){ctx.strokeStyle='#ff9d2e';ctx.lineWidth=4;ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(0,-26);for(let k=0;k<6;k++)ctx.lineTo(k%2?-9:9,-20+k*7);ctx.lineTo(0,22);ctx.stroke();blob(0,-27,12,4,'#cfe8ff','#4f86b8')}
     return c;
   });
   ctx=game;
+}
+// ---------- Enterhaken ----------
+function hookHead(x,y,a){ // a: Richtung, 0 = nach oben
+  ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.strokeStyle='#e6f4ff';ctx.lineWidth=3.5;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(0,4);ctx.lineTo(0,-8);ctx.moveTo(-9,-2);ctx.quadraticCurveTo(-8,-10,0,-8);ctx.quadraticCurveTo(8,-10,9,-2);ctx.stroke();ctx.restore();
+}
+function fireHook(){
+  const[dx,dy]=dirVec(),x=turn.x,y=turn.y-R;
+  for(let d=24;d<=HOOKMAX;d+=3){
+    const px=x+dx*d,py=y+dy*d;
+    if(px<0||px>=W||py>=water)break;
+    if(!solid(px,py))continue;
+    if(!ropeUsed){ropeUsed=true;say('← → schwingen, ↑ ↓ Seil, Leertaste: los, X: Bombe, C: Fass')}
+    rope={x:px,y:py,len:Math.max(30,d)};turn.rope=true;if(!turn.air){turn.vx=0;turn.vy=0}turn.air=true;turn.slide=0;pending=null;charge=null;free=null;sfx('klick');return;
+  }
+  sfx('wurf');say('Kein Halt in Reichweite');
+}
+function stepBungee(){ // hängt sich an der Absprungstelle ein, sobald es wirklich abwärts geht
+  if(weapon!==BUNGEE||phase!=='aim'||rope||!turn.alive){bungeeAt=null;return}
+  const u=turn;
+  if(!u.air){bungeeAt={x:u.x,y:u.y};return}
+  if(!bungeeAt||u.vy<=0||u.y<bungeeAt.y+24)return;
+  for(let d=2;d<=80;d+=4)if(hits(u.x,u.y+d))return; // Boden nah: normaler Hüpfer
+  rope={x:bungeeAt.x,y:bungeeAt.y,len:110,elastic:true};u.rope=true;bungeeAt=null;pending=null;free=null;
+  if(!bungeeUsed){bungeeUsed=true;say('← → pendeln, ↑ ↓ Seil, Leertaste: los, X: Bombe, C: Fass')}
+  sfx('sprung');
+}
+function ropeDrop(k){ // k: 1 = Eisbombe, 8 = Frostfass
+  if(!rope||phase!=='aim'||isAI()||ammo[team][k]<=0)return;
+  const u=turn,x=u.x,y=u.y;
+  if(k===1)shot.push({kind:'bomb',x,y:y-6,vx:u.vx*.8,vy:u.vy*.5+1,fuse:fuseSec*60,age:0});
+  else{ammo[team][8]--;props.push({x,y,vx:u.vx*.8,vy:u.vy*.5||1,kind:'tnt',fuse:240})}
+  sfx('wurf');endShot(5);say('Abgeworfen, bring dich in Sicherheit!');
+}
+function dropRope(){
+  if(!rope)return;
+  rope=null;turn.rope=false;turn.fresh=false;
+}
+function stepRope(){
+  if(!rope)return;
+  const u=turn;
+  if(!u.alive||phase!=='aim'&&!retreat||!rope.elastic&&!solid(rope.x,rope.y)){dropRope();return}
+  const h=k=>held.has(k)?1:0,up=h('ArrowUp')|h('w'),down=h('ArrowDown')|h('s'),old=rope.len;
+  rope.len=Math.max(30,Math.min(HOOKMAX,rope.len+(down-up)*3.2));
+  if(walk){u.face=walk;u.vx+=walk*.13}
+  u.vy+=G;u.vx*=.996;u.vy*=.996;
+  let nx=u.x+u.vx,ny=u.y+u.vy;
+  const cx=nx-rope.x,cy=ny-R-rope.y,d=Math.hypot(cx,cy)||1;
+  if(rope.elastic){ // Gummiseil: zieht umso stärker, je weiter gedehnt
+    if(d>rope.len){
+      const ux=cx/d,uy=cy/d,f=(d-rope.len)*.004+(u.vx*ux+u.vy*uy)*.006;
+      u.vx-=ux*f;u.vy-=uy*f;nx-=ux*f;ny-=uy*f;
+    }
+  }else if(d>rope.len){
+    const ux=cx/d,uy=cy/d,pull=Math.min(d-rope.len,5),vr=u.vx*ux+u.vy*uy;
+    nx-=ux*pull;ny-=uy*pull;
+    if(vr>0){u.vx-=vr*ux;u.vy-=vr*uy}
+  }
+  const sp=Math.hypot(u.vx,u.vy);const max=rope.elastic?16:12;if(sp>max){u.vx*=max/sp;u.vy*=max/sp}
+  const steps=Math.ceil(Math.hypot(nx-u.x,ny-u.y)/2)||1,sx=(nx-u.x)/steps,sy=(ny-u.y)/steps;
+  for(let i=0;i<steps;i++){
+    let blocked=false;
+    if(!hits(u.x+sx,u.y))u.x+=sx;else{u.vx*=-.45;blocked=true}
+    if(!hits(u.x,u.y+sy))u.y+=sy;else{u.vy*=-.3;blocked=true}
+    if(blocked){rope.len=Math.max(rope.len,old);break}
+  }
+  if(u.y>water+6||u.x<-30||u.x>W+30){dropRope()} // stepUnit übernimmt den Sturz ins Wasser
 }
 function ctxScale(k,fn){ctx.save();ctx.scale(k,k);fn();ctx.restore()}
 function showSel(i){
@@ -434,7 +518,7 @@ function showSel(i){
 }
 function pick(i){if(ammo[team][i]<=0)return;setWeapon(i);sfx('klick');arsenal(false);say(WEAP[i].name+': '+WEAP[i].info)}
 function arsenal(open){
-  if(open&&(phase!=='aim'||shells||isAI()))return;
+  if(open&&(phase!=='aim'||shells||rope||isAI()))return;
   menuOpen=open;held.clear();axes();charge=null;aim=null;
   $('arsenal').classList.toggle('open',open);
   if(!open)return;
@@ -463,7 +547,7 @@ function menuKey(k){ // Pfeile wählen, Leertaste/Enter übernimmt
   showSel(ROWS[r][c]);
 }
 function cycleRow(r){ // F1–F4 wie bei Worms
-  if(phase!=='aim'||shells||isAI())return;
+  if(phase!=='aim'||shells||rope||isAI())return;
   const list=ROWS[r].filter(i=>ammo[team][i]>0);if(!list.length)return;
   const i=list[(list.indexOf(weapon)+1)%list.length];
   setWeapon(i);say(WEAP[i].name+': '+WEAP[i].info);if(menuOpen){arsenal(false)}
@@ -510,6 +594,8 @@ function launch(vx,vy){ // Wurfwaffen
 function trigger(){ // Waffen ohne Aufladen
   if(phase!=='aim')return;
   const k=weapon,[dx,dy]=dirVec();
+  if(k===HOOK){fireHook();return}
+  if(k===BUNGEE){say('Lauf oder spring über eine Kante');return}
   if(k===3){sfx('pfiff');spend();shot.push({kind:'husky',x:turn.x+turn.face*18,y:turn.y-4,vx:turn.face*3,vy:-3,dir:turn.face,age:0});endShot(0);say('Leertaste oder Tippen: Knall!')}
   else if(k===4){
     sfx('schleuder');if(!shells){spend();shells=2}
@@ -545,7 +631,7 @@ function ammoLabel(){const n=ammo[team][weapon];$('wbtn').textContent=WEAP[weapo
 // ---------- Physik ----------
 function puff(x,y,r){for(let i=0;i<12;i++)parts.push({x:x+rnd(-r,r),y:y+rnd(-r,r),vx:rnd(-1,1),vy:rnd(-1.5,0),life:40,max:40,kind:'puff',r:rnd(8,8+r*.4)})}
 function damage(u,n){
-  if(n)sfx(u.team?'yeti':'pinguin');u.hp-=n;u.hit=40;u.drilling=false;if(u===turn){retreat=0;charge=null;if(phase==='aim')phase='fly'}
+  if(n)sfx(u.team?'yeti':'pinguin');u.hp-=n;u.hit=40;u.drilling=false;if(u===turn){dropRope();retreat=0;charge=null;if(phase==='aim')phase='fly'}
   if(n)parts.push({x:u.x,y:u.y-70,vx:0,vy:-.7,life:75,kind:'num',txt:'-'+n});
 }
 function carve(x,y,r){
@@ -655,7 +741,7 @@ function stepShot(s){
 }
 const FALL_SAFE=8.8; // etwa 150 Pixel Höhe sind ungefährlich, jeder Sprung bleibt darunter
 function stepUnit(u){
-  if(!u.alive||u.drilling)return;
+  if(!u.alive||u.drilling||u.rope)return;
   if(!u.air&&!hits(u.x,u.y+2))u.air=true;
   if(u.air){
     u.vy=Math.min(u.vy+G,14);
@@ -890,7 +976,7 @@ function update(){
       cursor.x=Math.max(40,Math.min(W-40,cursor.x+(h('ArrowRight')-h('ArrowLeft'))*14));
       cursor.y=Math.max(-200,Math.min(water-20,cursor.y+(h('ArrowDown')-h('ArrowUp'))*14));
     }else{
-      if(tilt)angle=Math.max(-90,Math.min(90,angle+tilt*Math.min(1.8,.4+ ++tiltT/20)));else tiltT=0;
+      if(tilt&&!rope)angle=Math.max(-90,Math.min(90,angle+tilt*Math.min(1.8,.4+ ++tiltT/20)));else tiltT=0;
     }
     if(charge!==null){charge=Math.min(1,charge+1/90);if(charge===1)release()}
     if(timeLeft<=6&&Math.ceil(timeLeft-1/60)<Math.ceil(timeLeft)&&timeLeft>1)sfx('tick');
@@ -900,6 +986,10 @@ function update(){
   }
   aiStep();
   stepJump();
+  stepBungee();
+  stepRope();
+  if(weapon===BUNGEE&&bungeeUsed&&phase==='aim'&&!rope&&turn.alive&&!turn.air)setWeapon(prevWeapon);
+  if(weapon===HOOK&&ropeUsed&&phase==='aim'&&!rope&&turn.alive&&!turn.air)setWeapon(prevWeapon);
   if(walk&&!aim&&!pending&&canMove())walkStep(turn,walk);
   if(retreat&&phase!=='aim')retreat--;
   const n=shot.length;
@@ -1082,6 +1172,7 @@ function held3(u){ // Waffe in der Hand
   else if(weapon===5){ctx.save();ctx.translate(u.x-u.face*6,u.y-44);ctx.rotate(-u.face*.8);fish(0,0);ctx.restore()}
   else if(weapon===7)owl(x,y-6,0);
   else if(weapon===8)drawProp({kind:'tnt',x:u.x+u.face*26,y:u.y,fuse:240});
+  else if(weapon===HOOK){if(!rope){ctx.strokeStyle='#c08a55';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(u.x,u.y-R-4);ctx.lineTo(x,y);ctx.stroke();hookHead(x+dx*6,y+dy*6,Math.atan2(dx,-dy))}}
   else if(weapon===4||weapon===9){ctx.strokeStyle=weapon===4?'#6b4a33':'#8fd4f2';ctx.lineWidth=8;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(u.x,u.y-R-4);ctx.lineTo(x+dx*8,y+dy*8);ctx.stroke()}
 }
 function fish(x,y){blob(x,y-14,11,28,'#8fb3c9','#27465c');ctx.fillStyle='#6f93ab';ctx.beginPath();ctx.moveTo(x,y+10);ctx.lineTo(x-14,y+28);ctx.lineTo(x+14,y+28);ctx.fill();blob(x-2,y-30,3,3,'#111')}
@@ -1089,6 +1180,13 @@ function touchButtons(){
   const show=phase==='aim'&&(weapon===1||weapon===11)&&!isAI(),b=$('fuse'),txt=show?(weapon===1?'Zünder '+fuseSec+' s':'Neigung '+fuseSec):'';
   if(b.textContent!==txt)b.textContent=txt;
   b.style.display=show?'':'none';
+  $('ropeUp').style.display=$('ropeDown').style.display=rope&&!isAI()?'':'none';
+  const drop=rope&&phase==='aim'&&!isAI();
+  $('dropBomb').style.display=drop?'':'none';$('dropBarrel').style.display=drop&&ammo[team][8]>0?'':'none';
+  // am Seil Platz schaffen: was gerade nicht gebraucht wird, ausblenden
+  $('wbtn').style.display=$('snd').style.display=rope?'none':'';
+  $('full').style.display=rope||!document.fullscreenEnabled?'none':'';
+  const j=$('jump'),jt=rope?'Loslassen':'Sprung';if(j.textContent!==jt)j.textContent=jt;
 }
 function draw(){
   const par=units?cam.x/W:.5,pary=units?Math.max(0,Math.min(1,cam.y/H)):.5;
@@ -1103,6 +1201,16 @@ function draw(){
   ctx.drawImage(land,0,0);
   graves.forEach(drawGrave);
   props.forEach(drawProp);
+  if(rope&&rope.elastic){ // Gummiseil als Zickzack, straff wird es glatt
+    const x1=turn.x,y1=turn.y-R,dx=x1-rope.x,dy=y1-rope.y,d=Math.hypot(dx,dy)||1,amp=Math.max(0,1-d/(rope.len*1.3))*10;
+    ctx.strokeStyle='#ff9d2e';ctx.lineWidth=4;ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(rope.x,rope.y);
+    for(let i=1;i<16;i++){const o=(i%2?amp:-amp);ctx.lineTo(rope.x+dx*i/16-dy/d*o,rope.y+dy*i/16+dx/d*o)}
+    ctx.lineTo(x1,y1);ctx.stroke();blob(rope.x,rope.y,7,4,'#cfe8ff','#4f86b8');
+  }else if(rope){
+    ctx.strokeStyle='#3a2715';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(turn.x,turn.y-R);ctx.lineTo(rope.x,rope.y);ctx.stroke();
+    ctx.strokeStyle='#d9a86c';ctx.lineWidth=2.5;ctx.stroke();
+    hookHead(rope.x,rope.y,Math.atan2(rope.x-turn.x,turn.y-R-rope.y));
+  }
   for(const u of units){
     if(!u.alive)continue;
     if(u.seed===undefined)u.seed=Math.random()*200|0;
@@ -1208,7 +1316,8 @@ cv.addEventListener('pointerdown',e=>{
   if(fingers.size>1){aim=null;tap=null;charge=null;return} // zweiter Finger: nur Kamera
   if(e.button!==0||isAI())return;
   if(boom()){return}
-  if(phase!=='aim'||turn.air&&!WEAP[weapon].target||aim)return;
+  if(rope){dropRope()} // loslassen; Ziehen danach wirft den Haken neu
+  if(phase!=='aim'||turn.air&&!WEAP[weapon].target&&weapon!==HOOK||aim)return;
   if(needTarget()){tap={id:e.pointerId,x:e.clientX,y:e.clientY};return}
   aim={x:e.clientX,y:e.clientY,id:e.pointerId,v:null};cv.setPointerCapture(e.pointerId);
 });
@@ -1236,7 +1345,8 @@ cv.addEventListener('pointerup',e=>{
   const v=aimVec(e);aim=null;
   if(phase!=='aim')return;
   if(WEAP[weapon].power){if(v)launch(v[0],v[1])}
-  else if(weapon===4||weapon===9){if(v){angleFrom(v);trigger()}}
+  else if(weapon===4||weapon===9||weapon===HOOK){if(v){angleFrom(v);trigger()}}
+  else if(weapon===BUNGEE)trigger();
   else{const p=toWorld(e);if(Math.hypot(p.x-turn.x,p.y-turn.y+R)<90)trigger();else say('Zum Auslösen die Figur antippen')}
 });
 cv.addEventListener('pointercancel',()=>aim=null);
@@ -1247,11 +1357,18 @@ for(const[id,dir]of[['left',-1],['right',1]]){
   b.addEventListener('pointerdown',e=>{if(isAI())return;walk=dir;if(canMove())turn.face=dir;b.setPointerCapture(e.pointerId)});
   for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{if(walk===dir&&!isAI())walk=0});
 }
-$('jump').addEventListener('pointerdown',()=>{if(!isAI())tapJump('enter')});
+$('jump').addEventListener('pointerdown',()=>{if(isAI())return;if(rope)dropRope();else tapJump('enter')});
+for(const[id,key]of[['ropeUp','ArrowUp'],['ropeDown','ArrowDown']]){
+  const b=$(id);
+  b.addEventListener('pointerdown',e=>{held.add(key);b.setPointerCapture(e.pointerId)});
+  for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{held.delete(key);axes()});
+}
 $('wbtn').addEventListener('click',()=>{arsenal(true);$('wbtn').blur()});
 $('snd').addEventListener('click',()=>{audioStart();setMuted(!muted);$('snd').blur()});
 setMuted(muted);
 addEventListener('pointerdown',()=>{if(ac)audioStart()});
+$('dropBomb').addEventListener('click',()=>ropeDrop(1));
+$('dropBarrel').addEventListener('click',()=>ropeDrop(8));
 $('fuse').addEventListener('click',()=>{fuseSec=fuseSec%5+1;sfx('klick');$('fuse').blur()});
 if(!document.fullscreenEnabled)$('full').style.display='none';
 $('full').addEventListener('click',()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p&&p.catch(()=>say('Vollbild geht hier nicht'));$('full').blur()});
@@ -1283,11 +1400,13 @@ addEventListener('keydown',e=>{
   if(k==='Enter'||k==='w')tapJump('enter');
   if(k==='Backspace')tapJump('back');
   if(k===' '&&boom())return;
+  if(k===' '&&rope){dropRope();return}
+  if(rope&&phase==='aim'&&(k==='x'||k==='c')){ropeDrop(k==='x'?1:8);return}
   if(phase!=='aim')return;
   if(k.length===1&&k>='1'&&k<='5')fuseSec=+k;
   if(k===' '&&!aim){
     if(needTarget())chooseTarget(cursor.x,cursor.y);
-    else if(turn.air)return;
+    else if(turn.air&&weapon!==HOOK)return;
     else if(WEAP[weapon].power)charge=0;
     else trigger();
   }
