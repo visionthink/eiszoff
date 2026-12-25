@@ -1,5 +1,9 @@
 # Versionen von Eiszoff
 
+## 2.2 (25.12.2026)
+
+- Der Waffenknopf zeigt ein Bild statt des Namens, damit er nicht mit dem Aktionsknopf verwechselt wird
+
 ## 2.1 (25.12.2026)
 
 - Bessere Tippsteuerung: links laufen und lenken, rechts Sprung, Schub, Seil und ein Aktionsknopf

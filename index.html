@@ -14,7 +14,7 @@ canvas{display:block;touch-action:none}
 #top{position:fixed;z-index:2;display:none;gap:6px}#top button{padding:.6em .75em;font-size:clamp(12px,1.6vw,17px);background:rgba(255,255,255,.8)}
 #cancel{position:fixed;z-index:2;left:50%;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;display:none;align-items:center;justify-content:center;pointer-events:none;background:rgba(10,20,48,.6);border:3px dashed rgba(255,255,255,.75);color:#fff;font:800 32px system-ui;box-sizing:border-box}
 #cancel.hot{background:#e2483d;border-style:solid;transform:translate(-50%,-50%) scale(1.2)}
-#weap{flex-wrap:wrap-reverse;justify-content:flex-end}#wbtn{box-shadow:inset 0 0 0 3px #ffcf3f}#act{font-size:clamp(15px,2.3vw,24px);padding:.65em 1.1em}
+#weap{flex-wrap:wrap-reverse;justify-content:flex-end}#wbtn{display:flex;align-items:center;gap:8px;padding:0 .8em 0 .35em;margin-right:14px;background:rgba(18,30,64,.88);color:#fff;border:2px solid rgba(255,255,255,.45);line-height:1.1;text-align:left}#wicon{width:clamp(38px,4.6vw,52px);height:clamp(38px,4.6vw,52px)}#wbtn small,#wbtn b{display:block}#wbtn small{font-size:12px;opacity:.75}#act{font-size:clamp(15px,2.3vw,24px);padding:.65em 1.1em}
 button{white-space:nowrap;font:700 clamp(13px,2vw,20px) system-ui,sans-serif;border:0;border-radius:14px;padding:.8em 1em;background:rgba(255,255,255,.9);color:#12243f;touch-action:none;cursor:pointer}
 button.on{background:#ffcf3f}
 #overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,20,40,.75);z-index:3;padding:16px}
@@ -90,7 +90,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;text-align:left;font
   <button id="dropBarrel" style="display:none">Fass ↓</button>
   <button id="ropeDown" aria-label="Seil länger" style="display:none">▼</button>
   <button id="ropeUp" aria-label="Seil kürzer oder Schub" style="display:none">▲</button>
-  <button id="wbtn">Schneeball</button>
+  <button id="wbtn" aria-label="Waffe wählen"><canvas id="wicon" width="128" height="128"></canvas><span><small>Waffe</small><b id="wnum"></b></span></button>
   <button id="act" class="on" style="display:none"></button>
   <button id="jump">Sprung</button>
 </div>
@@ -101,7 +101,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;text-align:left;font
     <p id="text">Antippen: Mensch, Computer oder Pause</p>
     <div id="cards"></div>
     <button id="start">Los geht's</button>
-    <nav><button type="button" data-go="set">⚙ Einstellungen</button><button type="button" data-go="help">? Anleitung</button><button type="button" data-go="news">Version 2.1</button></nav>
+    <nav><button type="button" data-go="set">⚙ Einstellungen</button><button type="button" data-go="help">? Anleitung</button><button type="button" data-go="news">Version 2.2</button></nav>
   </section>
   <section class="v-set">
     <h2>Einstellungen</h2>
@@ -144,7 +144,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;text-align:left;font
   </section>
   <section class="v-news">
     <h2>Was ist neu?</h2>
-    <div id="news"><b>Version 2.1</b> · 25.12.2026<ul><li>Bessere Tippsteuerung: links laufen und lenken, rechts Sprung, Schub, Seil und ein Aktionsknopf</li><li>Wurf abbrechen: beim Zielen auf ✕ loslassen</li><li>Ton, Vollbild und Karte sitzen jetzt oben neben der Pause</li></ul><b>Version 2.0</b> · 25.12.2026<ul><li>Fünf neue Waffen: Christbaumkugel, Zapfenbombe, Super-Husky, Raketenschlitten und Stups</li></ul><b>Version 1.9</b> · 25.12.2026<ul><li>Figuren stehen ruhig: kein Zittern mehr bei wenig Energie, nur noch Schweißtropfen</li><li>Zuschauer drehen sich nicht mehr hektisch hin und her</li><li>Bohrer ist jetzt als Bohrmaschine zu erkennen, im Menü und im Spiel</li></ul><b>Version 1.8</b> · 25.12.2026<ul><li>Lebendige Figuren: Sie jubeln, zittern bei wenig Energie (in 1.9 zurückgenommen) und schauen Geschossen hinterher</li><li>Zeitlupe, wenn ein Team ausscheidet</li><li>Siegerehrung mit den besten und peinlichsten Momenten</li></ul><b>Version 1.7</b> · 25.12.2026<ul><li>Lebensanzeige flacher und unten in der Mitte, durchsichtig, wenn etwas dahinter ist</li></ul><b>Version 1.6</b> · 25.12.2026<ul><li>Pause: Knopf ❚❚ oben links oder Taste P</li></ul><b>Version 1.5</b> · 25.12.2026<ul><li>Natürlicherer Schneefall: Flocken taumeln, folgen dem Wind und fallen auch im Vordergrund</li><li>Boden und Krater wieder im gewohnten Stil</li></ul><b>Version 1.4</b> · 25.12.2026<ul><li>Neuer Look für Boden und Krater (in 1.5 zurückgenommen)</li></ul><b>Version 1.3</b> · 25.12.2026<ul><li>Aufgeräumtes Startmenü mit Teamkarten</li></ul><b>Version 1.2</b> · 25.12.2026<ul><li>Figur wechseln zu Beginn des Zuges (Tab oder „⇄ Figur“)</li><li>Bis zu vier Teams, neu: Robben und Hasen</li><li>Jedes Team: Mensch oder Computer</li><li>Eisbombe und Frostfass bleiben auf Köpfen liegen</li><li>Versionsanzeige und „Was ist neu“</li></ul><b>Version 1.1</b> · 25.12.2026<ul><li>Als App installierbar</li><li>Enterhaken und Bungee-Seil</li><li>Vom Seil Eisbombe oder Frostfass abwerfen</li></ul><b>Version 1.0</b> · 24.12.2026<ul><li>Erste Version: Schneeballschlacht mit Waffenmenü, sechs Landschaften, Computergegner, eigenen Namen und Eisgräbern</li></ul></div>
+    <div id="news"><b>Version 2.2</b> · 25.12.2026<ul><li>Der Waffenknopf zeigt ein Bild statt des Namens, damit er nicht mit dem Aktionsknopf verwechselt wird</li></ul><b>Version 2.1</b> · 25.12.2026<ul><li>Bessere Tippsteuerung: links laufen und lenken, rechts Sprung, Schub, Seil und ein Aktionsknopf</li><li>Wurf abbrechen: beim Zielen auf ✕ loslassen</li><li>Ton, Vollbild und Karte sitzen jetzt oben neben der Pause</li></ul><b>Version 2.0</b> · 25.12.2026<ul><li>Fünf neue Waffen: Christbaumkugel, Zapfenbombe, Super-Husky, Raketenschlitten und Stups</li></ul><b>Version 1.9</b> · 25.12.2026<ul><li>Figuren stehen ruhig: kein Zittern mehr bei wenig Energie, nur noch Schweißtropfen</li><li>Zuschauer drehen sich nicht mehr hektisch hin und her</li><li>Bohrer ist jetzt als Bohrmaschine zu erkennen, im Menü und im Spiel</li></ul><b>Version 1.8</b> · 25.12.2026<ul><li>Lebendige Figuren: Sie jubeln, zittern bei wenig Energie (in 1.9 zurückgenommen) und schauen Geschossen hinterher</li><li>Zeitlupe, wenn ein Team ausscheidet</li><li>Siegerehrung mit den besten und peinlichsten Momenten</li></ul><b>Version 1.7</b> · 25.12.2026<ul><li>Lebensanzeige flacher und unten in der Mitte, durchsichtig, wenn etwas dahinter ist</li></ul><b>Version 1.6</b> · 25.12.2026<ul><li>Pause: Knopf ❚❚ oben links oder Taste P</li></ul><b>Version 1.5</b> · 25.12.2026<ul><li>Natürlicherer Schneefall: Flocken taumeln, folgen dem Wind und fallen auch im Vordergrund</li><li>Boden und Krater wieder im gewohnten Stil</li></ul><b>Version 1.4</b> · 25.12.2026<ul><li>Neuer Look für Boden und Krater (in 1.5 zurückgenommen)</li></ul><b>Version 1.3</b> · 25.12.2026<ul><li>Aufgeräumtes Startmenü mit Teamkarten</li></ul><b>Version 1.2</b> · 25.12.2026<ul><li>Figur wechseln zu Beginn des Zuges (Tab oder „⇄ Figur“)</li><li>Bis zu vier Teams, neu: Robben und Hasen</li><li>Jedes Team: Mensch oder Computer</li><li>Eisbombe und Frostfass bleiben auf Köpfen liegen</li><li>Versionsanzeige und „Was ist neu“</li></ul><b>Version 1.1</b> · 25.12.2026<ul><li>Als App installierbar</li><li>Enterhaken und Bungee-Seil</li><li>Vom Seil Eisbombe oder Frostfass abwerfen</li></ul><b>Version 1.0</b> · 24.12.2026<ul><li>Erste Version: Schneeballschlacht mit Waffenmenü, sechs Landschaften, Computergegner, eigenen Namen und Eisgräbern</li></ul></div>
     <button type="button" data-go="main">Zurück</button>
   </section>
 </div></div>
@@ -557,7 +557,7 @@ function setWeapon(n){
   if(!ammo||ammo[team][n]<=0)return;
   if(n!==HOOK&&n!==BUNGEE&&n!==JET){lastWeapon[team]=n;prevWeapon=n}weapon=n;shells=0;charge=null;target=null;
   cursor=WEAP[n].target&&turn?{x:turn.x+turn.face*200,y:turn.y-160}:null;
-  $('wbtn').textContent=WEAP[n].name+(isFinite(ammo[team][n])?' ('+ammo[team][n]+')':'');
+  ammoLabel();
 }
 const ROWS=[[0,1,2,17,7],[4,5,20,9,3,8],[18,16,6,12],[14,15,19,10,11,13]];
 let sel=0,icons=null;
@@ -818,7 +818,11 @@ function trigger(){ // Waffen ohne Aufladen
   }
   else if(k===13){endShot(0)}
 }
-function ammoLabel(){const n=ammo[team][weapon];$('wbtn').textContent=WEAP[weapon].name+(isFinite(n)?' ('+n+')':'')}
+function ammoLabel(){ // Bild statt Name, damit nichts doppelt neben dem Aktionsknopf steht
+  const n=ammo[team][weapon],g=$('wicon').getContext('2d');if(!icons)makeIcons();
+  g.clearRect(0,0,128,128);g.drawImage(icons[weapon],0,0);
+  $('wnum').textContent=isFinite(n)?n+'×':'∞';$('wbtn').setAttribute('aria-label','Waffe wählen, jetzt: '+WEAP[weapon].name);
+}
 
 // ---------- Physik ----------
 function puff(x,y,r){for(let i=0;i<12;i++)parts.push({x:x+rnd(-r,r),y:y+rnd(-r,r),vx:rnd(-1,1),vy:rnd(-1.5,0),life:40,max:40,kind:'puff',r:rnd(8,8+r*.4)})}
@@ -1583,7 +1587,7 @@ function touchButtons(){
   if(a.textContent!==at){a.textContent=at;a.style.display=at?'':'none';actSince=performance.now()}
 }
 // Aktionsknopf: zeigt, was gerade geht
-const ACTIONS={3:'Los!',5:'Klatschen!',8:'Hinstellen',13:'Zug beenden',[SUPER]:'Abheben!',[JET]:'Einsteigen',[POKE]:'Stups!'};
+const ACTIONS={3:'Los!',5:'Klatschen!',8:'Hinstellen',13:'Zug beenden',[SUPER]:'Abheben!',[JET]:'Einsteigen',[POKE]:'Stupsen!'};
 let actSince=0;
 function actionLabel(){
   if(!turn||phase==='menu'||phase==='over'||isAI())return'';
