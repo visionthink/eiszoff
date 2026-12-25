@@ -1,5 +1,27 @@
 # Versionen von Eiszoff
 
+## 2.1 (25.12.2026)
+
+- Bessere Tippsteuerung: links laufen und lenken, rechts Sprung, Schub, Seil und ein Aktionsknopf
+- Wurf abbrechen: beim Zielen auf ✕ loslassen
+- Ton, Vollbild und Karte sitzen jetzt oben neben der Pause
+
+## 2.0 (25.12.2026)
+
+- Fünf neue Waffen: Christbaumkugel, Zapfenbombe, Super-Husky, Raketenschlitten und Stups
+
+## 1.9 (25.12.2026)
+
+- Figuren stehen ruhig: kein Zittern mehr bei wenig Energie, nur noch Schweißtropfen
+- Zuschauer drehen sich nicht mehr hektisch hin und her
+- Bohrer ist jetzt als Bohrmaschine zu erkennen, im Menü und im Spiel
+
+## 1.8 (25.12.2026)
+
+- Lebendige Figuren: Sie jubeln, zittern bei wenig Energie (in 1.9 zurückgenommen) und schauen Geschossen hinterher
+- Zeitlupe, wenn ein Team ausscheidet
+- Siegerehrung mit den besten und peinlichsten Momenten
+
 ## 1.7 (25.12.2026)
 
 - Lebensanzeige flacher und unten in der Mitte, durchsichtig, wenn etwas dahinter ist
