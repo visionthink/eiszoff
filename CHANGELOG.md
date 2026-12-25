@@ -1,5 +1,22 @@
 # Versionen von Eiszoff
 
+## 1.7 (25.12.2026)
+
+- Lebensanzeige flacher und unten in der Mitte, durchsichtig, wenn etwas dahinter ist
+
+## 1.6 (25.12.2026)
+
+- Pause: Knopf ❚❚ oben links oder Taste P
+
+## 1.5 (25.12.2026)
+
+- Natürlicherer Schneefall: Flocken taumeln, folgen dem Wind und fallen auch im Vordergrund
+- Boden und Krater wieder im gewohnten Stil
+
+## 1.4 (25.12.2026)
+
+- Neuer Look für Boden und Krater (in 1.5 zurückgenommen)
+
 ## 1.3 (25.12.2026)
 
 - Aufgeräumtes Startmenü mit Teamkarten

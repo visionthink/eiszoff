@@ -11,6 +11,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#12243f;font-family:sy
 canvas{display:block;touch-action:none}
 .bar{position:fixed;bottom:max(10px,env(safe-area-inset-bottom));display:flex;gap:10px;z-index:2}
 #move{left:10px}#weap{right:10px}
+#pause{position:fixed;z-index:2;display:none}
 button{white-space:nowrap;font:700 clamp(13px,2vw,20px) system-ui,sans-serif;border:0;border-radius:14px;padding:.8em 1em;background:rgba(255,255,255,.9);color:#12243f;touch-action:none;cursor:pointer}
 button.on{background:#ffcf3f}
 #overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,20,40,.75);z-index:3;padding:16px}
@@ -43,7 +44,7 @@ summary{cursor:pointer;font-weight:700;padding:6px}
 #news{font-size:13px}#news div{text-align:left}#news ul{margin:4px 0 10px;padding-left:20px}
 #panel{width:min(620px,100%);max-width:620px;padding:20px 24px}
 #panel section{display:none}
-#panel[data-view=main] .v-main,#panel[data-view=set] .v-set,#panel[data-view=help] .v-help,#panel[data-view=news] .v-news{display:block}
+#panel[data-view=main] .v-main,#panel[data-view=set] .v-set,#panel[data-view=help] .v-help,#panel[data-view=news] .v-news,#panel[data-view=pause] .v-pause{display:block}
 #panel h1{font-size:clamp(34px,7vmin,52px);margin:0}#panel h2{margin:0 0 .6em}
 #text{opacity:.65;font-size:14px}
 #cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
@@ -70,6 +71,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;text-align:left;font
   <button id="ropeUp" aria-label="Seil kürzer" style="display:none">▲</button>
   <button id="ropeDown" aria-label="Seil länger" style="display:none">▼</button>
 </div>
+<button id="pause" aria-label="Pause">❚❚</button>
 <div class="bar" id="weap">
   <button id="snd" aria-label="Ton an oder aus">🔊</button>
   <button id="fuse"></button>
@@ -86,7 +88,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;text-align:left;font
     <p id="text">Antippen: Mensch, Computer oder Pause</p>
     <div id="cards"></div>
     <button id="start">Los geht's</button>
-    <nav><button type="button" data-go="set">⚙ Einstellungen</button><button type="button" data-go="help">? Anleitung</button><button type="button" data-go="news">Version 1.3</button></nav>
+    <nav><button type="button" data-go="set">⚙ Einstellungen</button><button type="button" data-go="help">? Anleitung</button><button type="button" data-go="news">Version 1.7</button></nav>
   </section>
   <section class="v-set">
     <h2>Einstellungen</h2>
@@ -108,13 +110,19 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;text-align:left;font
       <dt>Waffen</dt><dd>Q, Rechtsklick oder Waffenknopf (F1–F4: schnell)</dd>
       <dt>Figur wechseln</dt><dd>Tab oder „⇄ Figur“, bevor du dich bewegst</dd>
       <dt>Umsehen</dt><dd>zwei Finger oder Mausrad · M: Karte</dd>
+      <dt>Pause</dt><dd>P oder ❚❚ oben links</dd>
       <dt>Ton</dt><dd>N oder 🔊</dd>
     </dl>
     <button type="button" data-go="main">Zurück</button>
   </section>
+  <section class="v-pause">
+    <h2>Pause</h2>
+    <p>Das Spiel und die Zugzeit sind angehalten.</p>
+    <button type="button" id="resume">Weiter</button>
+  </section>
   <section class="v-news">
     <h2>Was ist neu?</h2>
-    <div id="news"><b>Version 1.3</b> · 25.12.2026<ul><li>Aufgeräumtes Startmenü mit Teamkarten</li></ul><b>Version 1.2</b> · 25.12.2026<ul><li>Figur wechseln zu Beginn des Zuges (Tab oder „⇄ Figur“)</li><li>Bis zu vier Teams, neu: Robben und Hasen</li><li>Jedes Team: Mensch oder Computer</li><li>Eisbombe und Frostfass bleiben auf Köpfen liegen</li><li>Versionsanzeige und „Was ist neu“</li></ul><b>Version 1.1</b> · 25.12.2026<ul><li>Als App installierbar</li><li>Enterhaken und Bungee-Seil</li><li>Vom Seil Eisbombe oder Frostfass abwerfen</li></ul><b>Version 1.0</b> · 24.12.2026<ul><li>Erste Version: Schneeballschlacht mit Waffenmenü, sechs Landschaften, Computergegner, eigenen Namen und Eisgräbern</li></ul></div>
+    <div id="news"><b>Version 1.7</b> · 25.12.2026<ul><li>Lebensanzeige flacher und unten in der Mitte, durchsichtig, wenn etwas dahinter ist</li></ul><b>Version 1.6</b> · 25.12.2026<ul><li>Pause: Knopf ❚❚ oben links oder Taste P</li></ul><b>Version 1.5</b> · 25.12.2026<ul><li>Natürlicherer Schneefall: Flocken taumeln, folgen dem Wind und fallen auch im Vordergrund</li><li>Boden und Krater wieder im gewohnten Stil</li></ul><b>Version 1.4</b> · 25.12.2026<ul><li>Neuer Look für Boden und Krater (in 1.5 zurückgenommen)</li></ul><b>Version 1.3</b> · 25.12.2026<ul><li>Aufgeräumtes Startmenü mit Teamkarten</li></ul><b>Version 1.2</b> · 25.12.2026<ul><li>Figur wechseln zu Beginn des Zuges (Tab oder „⇄ Figur“)</li><li>Bis zu vier Teams, neu: Robben und Hasen</li><li>Jedes Team: Mensch oder Computer</li><li>Eisbombe und Frostfass bleiben auf Köpfen liegen</li><li>Versionsanzeige und „Was ist neu“</li></ul><b>Version 1.1</b> · 25.12.2026<ul><li>Als App installierbar</li><li>Enterhaken und Bungee-Seil</li><li>Vom Seil Eisbombe oder Frostfass abwerfen</li></ul><b>Version 1.0</b> · 24.12.2026<ul><li>Erste Version: Schneeballschlacht mit Waffenmenü, sechs Landschaften, Computergegner, eigenen Namen und Eisgräbern</li></ul></div>
     <button type="button" data-go="main">Zurück</button>
   </section>
 </div></div>
@@ -245,7 +253,7 @@ const TEAMS=[
   {col:'#c9a2ff',txt:'#d3b0ff',dark:'#7a4fb5',sound:'yeti',draw:u=>yeti(u)},
   {col:'#46d6c0',txt:'#7ff0dc',dark:'#1f8d7c',sound:'yeti',draw:u=>seal(u)},
   {col:'#ff8a7a',txt:'#ffab9e',dark:'#c4463a',sound:'pinguin',draw:u=>hare(u)}];
-let turnStart=null,acted=false;
+let turnStart=null,acted=false,paused=false;
 let names=DEFAULT_NAMES.map(t=>[...t]),graves=[],bubbles=[];
 try{const n=JSON.parse(localStorage.getItem('eiszoff-namen'));if(n&&n.length>=2)names=DEFAULT_NAMES.map((t,i)=>t.map((d,k)=>String(n[i]&&n[i][k]||d).slice(0,12)))}catch(e){}
 function nameFields(){
@@ -1070,7 +1078,7 @@ function release(){
   const v=keyVec(Math.max(.12,charge));charge=null;launch(v[0],v[1]);
 }
 function update(){
-  if(menuOpen)return;
+  if(menuOpen||paused)return;
   t++;if(flash>0)flash--;if(msg&&!--msg.life)msg=null;
   if(phase==='menu'||phase==='over')return;
   if(phase==='aim'){
@@ -1314,12 +1322,84 @@ function touchButtons(){
   $('wbtn').style.display=$('snd').style.display=rope?'none':'';
   $('full').style.display=rope||!document.fullscreenEnabled?'none':'';
   $('swap').style.display=canSwitch()?'':'none';
+  $('pause').style.display=phase==='menu'||phase==='over'||paused?'none':'block';
   const j=$('jump'),jt=rope?'Loslassen':'Sprung';if(j.textContent!==jt)j.textContent=jt;
+}
+// ---------- Schneefall ----------
+// Jede Flocke hat eigene Tiefe, Fallgeschwindigkeit und eigenes Taumeln; nahe Flocken fallen vor der Landschaft
+const SX=VW+120,SY=VH+120,flakes=[];
+for(let i=0;i<300;i++){
+  const z=Math.pow(Math.random(),2.6); // 0 fern, 1 nah: viele kleine, wenige große
+  flakes.push({z,x:Math.random()*SX,y:Math.random()*SY,r:1.1+z*5.5+Math.random()*.7,fall:(.45+z*1.9)*rnd(.75,1.25),
+    a:rnd(.45,.9)*(z>.6?.6:1),p1:rnd(0,7),p2:rnd(0,7),w1:rnd(.008,.02),w2:rnd(.025,.05),sway:rnd(.15,.6)*(.5+z)});
+}
+flakes.sort((a,b)=>a.z-b.z);
+const flakeImg=[.55,.15].map(core=>{ // scharf für ferne, weich für nahe Flocken
+  const c=document.createElement('canvas');c.width=c.height=48;const g=c.getContext('2d'),f=g.createRadialGradient(24,24,0,24,24,24);
+  f.addColorStop(0,'rgba(255,255,255,1)');f.addColorStop(core,'rgba(255,255,255,.85)');f.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle=f;g.fillRect(0,0,48,48);return c;
+});
+let snowT=0,snowWind=0;
+function stepSnow(){
+  const n=Math.min(6,t-snowT);snowT=t;
+  for(let k=0;k<n;k++){
+    const now=t-n+k;snowWind+=((wind||0)*32-snowWind)*.012; // Wind dreht allmählich
+    const gust=1+Math.sin(now/190)*.3+Math.sin(now/71+2)*.18;
+    for(const f of flakes){
+      f.x+=(snowWind*gust+Math.sin(now/260+f.y/240)*.35)*(.35+f.z)+Math.sin(now*f.w1+f.p1)*f.sway+Math.sin(now*f.w2+f.p2)*f.sway*.4;
+      f.y+=f.fall*(1+Math.sin(now*f.w2+f.p1)*.18);
+      if(f.y>SY)f.y-=SY;
+      f.x=(f.x%SX+SX)%SX;
+    }
+  }
+}
+function drawSnow(front){
+  for(const f of flakes){
+    if(f.z>.45!==front)continue;
+    const par=.12+f.z*.9,x=((f.x-(units?cam.x:0)*par)%SX+SX)%SX-60,y=((f.y-(units?cam.y:0)*par)%SY+SY)%SY-60,r=f.r*1.35;
+    ctx.globalAlpha=f.a;ctx.drawImage(flakeImg[f.z>.45?1:0],x-r,y-r,r*2,r*2);
+  }
+  ctx.globalAlpha=1;
+}
+// ---------- Lebensanzeige ----------
+// unten in der Mitte zwischen den Knöpfen; passt sie dort nicht hin, knapp darüber
+let lifeUp=false,lifeA=1;
+function drawLife(){
+  const k=Math.max(1,Math.min(1.4,.62/sc)),cw=330,rh=36,rows=Math.ceil(play.length/2),w=(cw*2+12)*k,h=(rh*rows+8)*k,x0=VW/2-w/2;
+  const cv0=cv.getBoundingClientRect(),bars=[...document.querySelectorAll('.bar')].map(b=>b.getBoundingClientRect()).filter(b=>b.width);
+  let top=VH;
+  for(const b of bars){
+    const l=(b.left-cv0.left)/sc,r=(b.right-cv0.left)/sc;top=Math.min(top,(b.top-cv0.top)/sc);
+    if(l<x0+w+10&&r>x0-10)lifeUp=true; // bleibt bis zur nächsten Größenänderung, damit nichts springt
+  }
+  const y0=(lifeUp?Math.min(VH,top):VH)-h-10;
+  // durchsichtig, solange eine Figur oder ein Geschoss dahinter ist
+  const behind=(o,up)=>{const x=(o.x-cam.x)*cam.z+VW/2,y=(o.y-cam.y)*cam.z+VH/2;return x>x0-25&&x<x0+w+25&&y>y0&&y-up*cam.z<y0+h};
+  lifeA+=((units.some(u=>u.alive&&behind(u,105))||shot.some(o=>behind(o,20))?.3:1)-lifeA)*.12;
+  ctx.save();ctx.globalAlpha=lifeA;ctx.translate(x0,y0);ctx.scale(k,k);
+  ctx.fillStyle='rgba(8,16,44,.75)';ctx.beginPath();ctx.roundRect(0,0,cw*2+12,rh*rows+8,14);ctx.fill();
+  for(const[i,tm]of play.entries()){
+    const list=units.filter(u=>u.team===tm),col=TEAMS[tm].col;
+    ctx.save();ctx.translate(4+(play.length%2&&i===play.length-1?cw/2:i%2*(cw+4)),4+(i>>1)*rh);
+    if(tm===turn.team){ctx.fillStyle='rgba(255,255,255,.17)';ctx.beginPath();ctx.roundRect(0,1,cw,rh-2,10);ctx.fill()}
+    ctx.save();ctx.translate(22,rh-5);ctx.scale(.5,.5);TEAMS[tm].draw({face:1,seed:60});ctx.restore();
+    ctx.textAlign='left';ctx.font='800 19px system-ui';ctx.fillStyle=col;ctx.fillText(names[tm][0],42,25,88);
+    list.forEach((u,j)=>{
+      const step=140/list.length,bw=step-5,x=138+j*step,hp=u.alive?Math.max(0,u.hp):0;
+      ctx.fillStyle='rgba(255,255,255,.18)';ctx.fillRect(x,10,bw,16);
+      ctx.fillStyle=col;ctx.fillRect(x,10,bw*Math.min(1,hp/cfg.hp),16);
+      if(!u.alive)label('✕',x+bw/2,25,'#ff6b5e',19);
+      if(u===turn){ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.strokeRect(x-1.5,8.5,bw+3,19)}
+    });
+    label(list.reduce((n,u)=>n+(u.alive?Math.max(0,u.hp):0),0),303,26,'#fff',21);
+    ctx.restore();
+  }
+  ctx.restore();
 }
 function draw(){
   const par=units?cam.x/W:.5,pary=units?Math.max(0,Math.min(1,cam.y/H)):.5;
   ctx.drawImage(bg,-200*par,-90*pary);
-  for(let i=0;i<110;i++){const r=1+i%3,x=((i*233+t*(wind*14+.2)*r*.6+Math.sin(t/40+i)*12-cam.x*.3*r)%VW+VW)%VW,y=((i*151+t*r*.35-cam.y*.3*r)%VH+VH)%VH;ctx.fillStyle=`rgba(255,255,255,${.25+r*.2})`;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}
+  stepSnow();drawSnow(false);
   if(!units)return;
   ctx.save();
   ctx.translate(VW/2+(shake>.5?rnd(-.5,.5)*shake:0),VH/2+(shake>.5?rnd(-.5,.5)*shake:0));shake*=.9;
@@ -1380,11 +1460,11 @@ function draw(){
   }
   waves(water,6,18,'rgba(52,150,214,.88)','rgba(10,55,105,.95)');
   ctx.restore();
+  drawSnow(true);
   if(flash>0){ctx.fillStyle=`rgba(255,255,255,${flash/30})`;ctx.fillRect(0,0,VW,VH)}
   if(!turn)return;
   const panel=(x,w)=>{ctx.fillStyle='rgba(8,16,44,.65)';ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x,12,w,56,16);ctx.fill();ctx.stroke()};
   panel(16,310);panel(VW/2-150,300);panel(VW-136,120);
-  const rowH=play.length>2?30:42,low=play.length*rowH-84; // ab drei Teams flacher
   const who=(isAI()?'🤖 ':'')+turn.name+' ist dran';let size=30;ctx.font=`900 ${size}px system-ui`;
   while(size>16&&ctx.measureText(who).width>290)ctx.font=`900 ${--size}px system-ui`;
   label(who,171,51,TEAMS[turn.team].txt,size);
@@ -1393,33 +1473,20 @@ function draw(){
   label('Wind: '+(n?(wind<0?'◀':'▶').repeat(n):'still'),VW/2,49,'#bfeaff',26);
   if(phase==='aim'&&weapon===1)label('Zünder: '+fuseSec+' s',VW-150,106,'#bfeaff',26);
   if(phase==='aim'&&weapon===11)label('Neigung: '+fuseSec+' (1–5)',VW-160,106,'#bfeaff',26);
-  if(needTarget())label('Ziel wählen: klicken/tippen oder Pfeile + Leertaste · M zeigt die ganze Karte',VW/2,204+low,'#fff',28);
-  else if(msg)label(msg.txt,VW/2,204+low,'#fff',30);
-  if(retreat&&phase!=='aim')label('Rückzug! '+Math.ceil(retreat/60),VW/2,242+low,'#ff6b5e',34);
-  // Teamanzeige: Bild, Name, ein Kästchen je Figur, Summe
-  ctx.fillStyle='rgba(8,16,44,.7)';ctx.beginPath();ctx.roundRect(VW/2-240,76,480,6+rowH*play.length,16);ctx.fill();
-  for(const[row,tm]of play.entries()){
-    const list=units.filter(u=>u.team===tm),col=TEAMS[tm].col,y=77+rowH/2+row*rowH;
-    if(tm===turn.team){ctx.fillStyle='rgba(255,255,255,.14)';ctx.fillRect(VW/2-234,y-rowH/2+2,468,rowH-4)}
-    ctx.save();ctx.translate(VW/2-214,y+rowH*.36);ctx.scale(play.length>2?.44:.62,play.length>2?.44:.62);TEAMS[tm].draw({face:1,seed:0});ctx.restore();
-    ctx.textAlign='left';ctx.font='800 22px system-ui';ctx.fillStyle=col;ctx.fillText(names[tm][0],VW/2-190,y+8,118);
-    list.forEach((u,i)=>{
-      const step=224/list.length,bw=step-6,x=VW/2-66+i*step,hp=u.alive?Math.max(0,u.hp):0;
-      ctx.fillStyle='rgba(255,255,255,.18)';ctx.fillRect(x,y-8,bw,18);
-      ctx.fillStyle=col;ctx.fillRect(x,y-8,bw*Math.min(1,hp/cfg.hp),18);
-      if(!u.alive)label('✕',x+bw/2,y+9,'#ff6b5e',22);
-      if(u===turn){ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.strokeRect(x-2,y-10,bw+4,22)}
-    });
-    label(list.reduce((a,u)=>a+(u.alive?Math.max(0,u.hp):0),0),VW/2+200,y+9,'#fff',24);
-  }
+  if(needTarget())label('Ziel wählen: klicken/tippen oder Pfeile + Leertaste · M zeigt die ganze Karte',VW/2,128,'#fff',28);
+  else if(msg)label(msg.txt,VW/2,128,'#fff',30);
+  if(retreat&&phase!=='aim')label('Rückzug! '+Math.ceil(retreat/60),VW/2,168,'#ff6b5e',34);
+  drawLife();
 }
 
 // ---------- Eingabe ----------
 let sc=1;
 function resize(){
+  lifeUp=false;
   sc=Math.min(innerWidth/VW,innerHeight/VH);
   const d=Math.min(devicePixelRatio||1,2);
   cv.style.width=VW*sc+'px';cv.style.height=VH*sc+'px';
+  $('pause').style.left=(innerWidth-VW*sc)/2+16*sc+'px';$('pause').style.top=(innerHeight-VH*sc)/2+80*sc+'px'; // unter dem Namensfeld
   cv.width=VW*sc*d;cv.height=VH*sc*d;ctx.setTransform(sc*d,0,0,sc*d,0,0);
 }
 addEventListener('resize',resize);resize();
@@ -1502,6 +1569,15 @@ $('swap').addEventListener('click',()=>{switchUnit();$('swap').blur()});
 $('fuse').addEventListener('click',()=>{fuseSec=fuseSec%5+1;sfx('klick');$('fuse').blur()});
 if(!document.fullscreenEnabled)$('full').style.display='none';
 $('full').addEventListener('click',()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p&&p.catch(()=>say('Vollbild geht hier nicht'));$('full').blur()});
+function setPaused(on){
+  if(on===paused||phase==='menu'||phase==='over')return;
+  if(on){arsenal(false);tap=null;fingers.clear()}
+  paused=on;$('panel').dataset.view=on?'pause':'main';$('overlay').style.display=on?'flex':'none';
+  if(on)$('resume').focus();else document.activeElement.blur();
+  sfx('klick');
+}
+$('pause').addEventListener('click',()=>setPaused(true));
+$('resume').addEventListener('click',()=>setPaused(false));
 $('map').addEventListener('click',()=>{overview=!overview;$('map').blur()});
 $('arsenal').addEventListener('pointerdown',e=>{if(e.target===$('arsenal')){e.preventDefault();arsenal(false)}});
 
@@ -1515,6 +1591,7 @@ const keyName=e=>e.key.length===1?e.key.toLowerCase():e.key;
 addEventListener('keydown',e=>{
   if(phase==='menu'||phase==='over')return;
   const k=keyName(e);
+  if(k==='p'||paused){if(!e.repeat&&(k==='p'||k==='Escape'))setPaused(!paused);return}
   if(k.startsWith('Arrow')||[' ','Enter','Backspace','Tab'].includes(k))e.preventDefault();
   if(k==='Tab'&&!menuOpen){if(!e.repeat)switchUnit();return}
   if(k==='q'||k==='Tab'||k==='Escape'){if(!e.repeat)arsenal(k==='Escape'?false:!menuOpen);return}
@@ -1543,7 +1620,7 @@ addEventListener('keydown',e=>{
   }
 });
 addEventListener('keyup',e=>{
-  const k=keyName(e);held.delete(k);if(isAI())return;axes();
+  const k=keyName(e);held.delete(k);if(isAI()||paused)return;axes();
   if(k===' '){if(phase!=='menu'&&phase!=='over')e.preventDefault();release()}
 });
 addEventListener('blur',()=>{held.clear();axes();charge=null});
