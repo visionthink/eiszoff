@@ -1,5 +1,19 @@
 # Versionen von Eiszoff
 
+## 2.5 (26.12.2026)
+
+- Voreinstellung: ein Mensch gegen einen leichten Computer
+- Den ersten Zug hat immer ein Mensch
+
+## 2.4 (25.12.2026)
+
+- Weniger Bomben im Inventar: 5 Eisbomben statt unbegrenzt, 2 statt 3 Hagelsäcke, 1 statt 2 Frostfässer
+- Minen und Fässer auf der Karte wieder wie vorher
+
+## 2.3 (25.12.2026)
+
+- Weniger Minen und Fässer auf der Karte (in 2.4 zurückgenommen)
+
 ## 2.2 (25.12.2026)
 
 - Der Waffenknopf zeigt ein Bild statt des Namens, damit er nicht mit dem Aktionsknopf verwechselt wird
