@@ -12,9 +12,18 @@ canvas{display:block;touch-action:none}
 .bar{position:fixed;bottom:max(10px,env(safe-area-inset-bottom));display:flex;gap:10px;z-index:2}
 #move{left:10px}#weap{right:10px}
 #top{position:fixed;z-index:2;display:none;gap:6px}#top button{padding:.6em .75em;font-size:clamp(12px,1.6vw,17px);background:rgba(255,255,255,.8)}
+#top #home{background:#ffcf3f}
 #cancel{position:fixed;z-index:2;left:50%;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;display:none;align-items:center;justify-content:center;pointer-events:none;background:rgba(10,20,48,.6);border:3px dashed rgba(255,255,255,.75);color:#fff;font:800 32px system-ui;box-sizing:border-box}
 #cancel.hot{background:#e2483d;border-style:solid;transform:translate(-50%,-50%) scale(1.2)}
-#weap{flex-wrap:wrap-reverse;justify-content:flex-end}#wbtn{display:flex;align-items:center;gap:8px;padding:0 .8em 0 .35em;margin-right:14px;background:rgba(18,30,64,.88);color:#fff;border:2px solid rgba(255,255,255,.45);line-height:1.1;text-align:left}#wicon{width:clamp(38px,4.6vw,52px);height:clamp(38px,4.6vw,52px)}#wbtn small,#wbtn b{display:block}#wbtn small{font-size:12px;opacity:.75}#act{font-size:clamp(15px,2.3vw,24px);padding:.65em 1.1em}
+#weap{flex-direction:column;align-items:flex-end;pointer-events:none}#weap button{pointer-events:auto}#gear,#keys{display:flex;gap:10px;align-items:flex-end}
+#gear #fuse,#gear #dropBomb,#gear #dropBarrel{font-size:clamp(12px,1.6vw,17px)}
+#wbtn{--s:clamp(66px,8.4vw,92px);position:relative;width:var(--s);height:var(--s);padding:0;border-radius:24%;border:3px solid #fff;background:radial-gradient(circle at 50% 35%,#f4faff,#a9cdf0);box-shadow:0 4px 0 #5f8fc0,0 7px 14px rgba(5,15,40,.35);transition:opacity .15s,transform .08s}
+#wbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #5f8fc0}#wbtn.off{opacity:.4}
+#wicon{display:block;width:74%;height:74%;margin:0 auto 12%}
+#wbtn small{position:absolute;left:0;right:0;bottom:5px;font:800 clamp(11px,1.2vw,14px) system-ui;color:#1d3a66;line-height:1}
+#wnum{position:absolute;top:-9px;right:-9px;min-width:24px;height:24px;padding:0 5px;box-sizing:border-box;border-radius:12px;background:#e2483d;color:#fff;border:2px solid #fff;font:800 14px/20px system-ui}#wnum:empty{display:none}
+#keys button{height:clamp(46px,5.1vw,60px);padding-top:0;padding-bottom:0}#act{min-width:6.5em}@media(max-width:520px){#move{flex-direction:row;flex-wrap:wrap-reverse;width:104px}#act{min-width:0}}
+#act{font-size:clamp(15px,2.3vw,24px);padding:.65em 1.1em}
 button{white-space:nowrap;font:700 clamp(13px,2vw,20px) system-ui,sans-serif;border:0;border-radius:14px;padding:.8em 1em;background:rgba(255,255,255,.9);color:#12243f;touch-action:none;cursor:pointer}
 button.on{background:#ffcf3f}
 #overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,20,40,.75);z-index:3;padding:16px}
@@ -82,17 +91,22 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;text-align:left;font
   <button id="snd" aria-label="Ton an oder aus">🔊</button>
   <button id="full" aria-label="Vollbild">⛶</button>
   <button id="map">Karte</button>
+  <button id="home" class="on" style="display:none">◎ Zur Figur</button>
 </div>
 <div id="cancel" aria-hidden="true">✕</div>
 <div class="bar" id="weap">
-  <button id="fuse"></button>
-  <button id="dropBomb" style="display:none">Bombe ↓</button>
-  <button id="dropBarrel" style="display:none">Fass ↓</button>
-  <button id="ropeDown" aria-label="Seil länger" style="display:none">▼</button>
-  <button id="ropeUp" aria-label="Seil kürzer oder Schub" style="display:none">▲</button>
-  <button id="wbtn" aria-label="Waffe wählen"><canvas id="wicon" width="128" height="128"></canvas><span><small>Waffe</small><b id="wnum"></b></span></button>
-  <button id="act" class="on" style="display:none"></button>
-  <button id="jump">Sprung</button>
+  <div id="gear">
+    <button id="dropBomb" style="display:none">Bombe ↓</button>
+    <button id="dropBarrel" style="display:none">Fass ↓</button>
+    <button id="fuse"></button>
+    <button id="wbtn" aria-label="Waffe wählen"><canvas id="wicon" width="128" height="128"></canvas><small>Waffen</small><b id="wnum"></b></button>
+  </div>
+  <div id="keys">
+    <button id="ropeDown" aria-label="Seil länger" style="display:none">▼</button>
+    <button id="ropeUp" aria-label="Seil kürzer oder Schub" style="display:none">▲</button>
+    <button id="act" class="on" style="display:none"></button>
+    <button id="jump">Sprung</button>
+  </div>
 </div>
 <div id="arsenal"><div id="side"><div id="rows"></div><div id="info"></div></div></div>
 <div id="overlay"><div id="panel" data-view="main">
@@ -101,7 +115,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;text-align:left;font
     <p id="text">Antippen: Mensch, Computer oder Pause</p>
     <div id="cards"></div>
     <button id="start">Los geht's</button>
-    <nav><button type="button" data-go="set">⚙ Einstellungen</button><button type="button" data-go="help">? Anleitung</button><button type="button" data-go="news">Version 2.5</button></nav>
+    <nav><button type="button" data-go="set">⚙ Einstellungen</button><button type="button" data-go="help">? Anleitung</button><button type="button" data-go="news">Version 2.9</button></nav>
   </section>
   <section class="v-set">
     <h2>Einstellungen</h2>
@@ -120,12 +134,12 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;text-align:left;font
       <dt>Laufen</dt><dd>← → oder ◀ ▶</dd>
       <dt>Am Seil, im Schlitten</dt><dd>X: Eisbombe, C: Frostfass abwerfen</dd>
       <dt>Springen</dt><dd>Enter (2×: zurück) oder „Sprung“</dd>
-      <dt>Werfen</dt><dd>↑ ↓ zielen, Leertaste halten · am Tablet ziehen und loslassen</dd>
+      <dt>Werfen</dt><dd>↑ ↓ zielen, Leertaste halten · am Tablet bei der Figur ziehen, loslassen</dd>
       <dt>Doch nicht werfen</dt><dd>beim Ziehen auf ✕ loslassen</dd>
       <dt>Aktionsknopf</dt><dd>gelb unten rechts, zeigt immer, was gerade geht</dd>
       <dt>Waffen</dt><dd>Q, Rechtsklick oder Waffenknopf (F1–F4: schnell)</dd>
       <dt>Figur wechseln</dt><dd>Tab oder „⇄ Figur“, bevor du dich bewegst</dd>
-      <dt>Umsehen</dt><dd>zwei Finger oder Mausrad · M: Karte</dd>
+      <dt>Umsehen</dt><dd>ein Finger schiebt, zwei zoomen · Mausrad · M: Karte</dd>
       <dt>Pause</dt><dd>P oder ❚❚ oben links</dd>
       <dt>Ton</dt><dd>N oder 🔊</dd>
     </dl>
@@ -144,7 +158,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;text-align:left;font
   </section>
   <section class="v-news">
     <h2>Was ist neu?</h2>
-    <div id="news"><b>Version 2.5</b> · 26.12.2026<ul><li>Voreinstellung: ein Mensch gegen einen leichten Computer</li><li>Den ersten Zug hat immer ein Mensch</li></ul><b>Version 2.4</b> · 25.12.2026<ul><li>Weniger Bomben im Inventar: 5 Eisbomben statt unbegrenzt, 2 statt 3 Hagelsäcke, 1 statt 2 Frostfässer</li><li>Minen und Fässer auf der Karte wieder wie vorher</li></ul><b>Version 2.3</b> · 25.12.2026<ul><li>Weniger Minen und Fässer auf der Karte (in 2.4 zurückgenommen)</li></ul><b>Version 2.2</b> · 25.12.2026<ul><li>Der Waffenknopf zeigt ein Bild statt des Namens, damit er nicht mit dem Aktionsknopf verwechselt wird</li></ul><b>Version 2.1</b> · 25.12.2026<ul><li>Bessere Tippsteuerung: links laufen und lenken, rechts Sprung, Schub, Seil und ein Aktionsknopf</li><li>Wurf abbrechen: beim Zielen auf ✕ loslassen</li><li>Ton, Vollbild und Karte sitzen jetzt oben neben der Pause</li></ul><b>Version 2.0</b> · 25.12.2026<ul><li>Fünf neue Waffen: Christbaumkugel, Zapfenbombe, Super-Husky, Raketenschlitten und Stups</li></ul><b>Version 1.9</b> · 25.12.2026<ul><li>Figuren stehen ruhig: kein Zittern mehr bei wenig Energie, nur noch Schweißtropfen</li><li>Zuschauer drehen sich nicht mehr hektisch hin und her</li><li>Bohrer ist jetzt als Bohrmaschine zu erkennen, im Menü und im Spiel</li></ul><b>Version 1.8</b> · 25.12.2026<ul><li>Lebendige Figuren: Sie jubeln, zittern bei wenig Energie (in 1.9 zurückgenommen) und schauen Geschossen hinterher</li><li>Zeitlupe, wenn ein Team ausscheidet</li><li>Siegerehrung mit den besten und peinlichsten Momenten</li></ul><b>Version 1.7</b> · 25.12.2026<ul><li>Lebensanzeige flacher und unten in der Mitte, durchsichtig, wenn etwas dahinter ist</li></ul><b>Version 1.6</b> · 25.12.2026<ul><li>Pause: Knopf ❚❚ oben links oder Taste P</li></ul><b>Version 1.5</b> · 25.12.2026<ul><li>Natürlicherer Schneefall: Flocken taumeln, folgen dem Wind und fallen auch im Vordergrund</li><li>Boden und Krater wieder im gewohnten Stil</li></ul><b>Version 1.4</b> · 25.12.2026<ul><li>Neuer Look für Boden und Krater (in 1.5 zurückgenommen)</li></ul><b>Version 1.3</b> · 25.12.2026<ul><li>Aufgeräumtes Startmenü mit Teamkarten</li></ul><b>Version 1.2</b> · 25.12.2026<ul><li>Figur wechseln zu Beginn des Zuges (Tab oder „⇄ Figur“)</li><li>Bis zu vier Teams, neu: Robben und Hasen</li><li>Jedes Team: Mensch oder Computer</li><li>Eisbombe und Frostfass bleiben auf Köpfen liegen</li><li>Versionsanzeige und „Was ist neu“</li></ul><b>Version 1.1</b> · 25.12.2026<ul><li>Als App installierbar</li><li>Enterhaken und Bungee-Seil</li><li>Vom Seil Eisbombe oder Frostfass abwerfen</li></ul><b>Version 1.0</b> · 24.12.2026<ul><li>Erste Version: Schneeballschlacht mit Waffenmenü, sechs Landschaften, Computergegner, eigenen Namen und Eisgräbern</li></ul></div>
+    <div id="news"><b>Version 2.9</b> · 26.12.2026<ul><li>Steile Hänge: Ab knapp 60 Grad rutschen die Figuren ab, tiefe Stürze tun dabei weh</li></ul><b>Version 2.8</b> · 26.12.2026<ul><li>Der Super-Husky fliegt jetzt gestreckt, statt in der Luft zu laufen</li><li>Hagelsack entfernt, die Zapfenbombe macht fast dasselbe</li><li>Neues Symbol für den Stups</li></ul><b>Version 2.7</b> · 26.12.2026<ul><li>Am Tablet: Ein Finger verschiebt das Bild, zwei zoomen. Gezielt wird aus dem Kreis um die Figur</li><li>Knopf „Zur Figur“ bringt das Bild zurück</li></ul><b>Version 2.6</b> · 26.12.2026<ul><li>Neuer Waffenknopf mit festem Platz über „Sprung“: Er rutscht nicht mehr weg, wenn der gelbe Aktionsknopf erscheint</li><li>Tippen klappt auch, während ein zweiter Finger läuft</li></ul><b>Version 2.5</b> · 26.12.2026<ul><li>Voreinstellung: ein Mensch gegen einen leichten Computer</li><li>Den ersten Zug hat immer ein Mensch</li></ul><b>Version 2.4</b> · 25.12.2026<ul><li>Weniger Bomben im Inventar: 5 Eisbomben statt unbegrenzt, 2 statt 3 Hagelsäcke, 1 statt 2 Frostfässer</li><li>Minen und Fässer auf der Karte wieder wie vorher</li></ul><b>Version 2.3</b> · 25.12.2026<ul><li>Weniger Minen und Fässer auf der Karte (in 2.4 zurückgenommen)</li></ul><b>Version 2.2</b> · 25.12.2026<ul><li>Der Waffenknopf zeigt ein Bild statt des Namens, damit er nicht mit dem Aktionsknopf verwechselt wird</li></ul><b>Version 2.1</b> · 25.12.2026<ul><li>Bessere Tippsteuerung: links laufen und lenken, rechts Sprung, Schub, Seil und ein Aktionsknopf</li><li>Wurf abbrechen: beim Zielen auf ✕ loslassen</li><li>Ton, Vollbild und Karte sitzen jetzt oben neben der Pause</li></ul><b>Version 2.0</b> · 25.12.2026<ul><li>Fünf neue Waffen: Christbaumkugel, Zapfenbombe, Super-Husky, Raketenschlitten und Stups</li></ul><b>Version 1.9</b> · 25.12.2026<ul><li>Figuren stehen ruhig: kein Zittern mehr bei wenig Energie, nur noch Schweißtropfen</li><li>Zuschauer drehen sich nicht mehr hektisch hin und her</li><li>Bohrer ist jetzt als Bohrmaschine zu erkennen, im Menü und im Spiel</li></ul><b>Version 1.8</b> · 25.12.2026<ul><li>Lebendige Figuren: Sie jubeln, zittern bei wenig Energie (in 1.9 zurückgenommen) und schauen Geschossen hinterher</li><li>Zeitlupe, wenn ein Team ausscheidet</li><li>Siegerehrung mit den besten und peinlichsten Momenten</li></ul><b>Version 1.7</b> · 25.12.2026<ul><li>Lebensanzeige flacher und unten in der Mitte, durchsichtig, wenn etwas dahinter ist</li></ul><b>Version 1.6</b> · 25.12.2026<ul><li>Pause: Knopf ❚❚ oben links oder Taste P</li></ul><b>Version 1.5</b> · 25.12.2026<ul><li>Natürlicherer Schneefall: Flocken taumeln, folgen dem Wind und fallen auch im Vordergrund</li><li>Boden und Krater wieder im gewohnten Stil</li></ul><b>Version 1.4</b> · 25.12.2026<ul><li>Neuer Look für Boden und Krater (in 1.5 zurückgenommen)</li></ul><b>Version 1.3</b> · 25.12.2026<ul><li>Aufgeräumtes Startmenü mit Teamkarten</li></ul><b>Version 1.2</b> · 25.12.2026<ul><li>Figur wechseln zu Beginn des Zuges (Tab oder „⇄ Figur“)</li><li>Bis zu vier Teams, neu: Robben und Hasen</li><li>Jedes Team: Mensch oder Computer</li><li>Eisbombe und Frostfass bleiben auf Köpfen liegen</li><li>Versionsanzeige und „Was ist neu“</li></ul><b>Version 1.1</b> · 25.12.2026<ul><li>Als App installierbar</li><li>Enterhaken und Bungee-Seil</li><li>Vom Seil Eisbombe oder Frostfass abwerfen</li></ul><b>Version 1.0</b> · 24.12.2026<ul><li>Erste Version: Schneeballschlacht mit Waffenmenü, sechs Landschaften, Computergegner, eigenen Namen und Eisgräbern</li></ul></div>
     <button type="button" data-go="main">Zurück</button>
   </section>
 </div></div>
@@ -161,7 +175,7 @@ const lx=land.getContext('2d',{willReadFrequently:true});
 const WEAP=[
  {name:'Schneeball',info:'fliegt mit dem Wind',power:1},
  {name:'Eisbombe',info:'springt, Zünder 1–5',power:1,n:5},
- {name:'Hagelsack',info:'zerplatzt in 5 Kugeln',power:1,n:2},
+ {name:'Hagelsack',info:'entfernt, siehe Zapfenbombe',power:1,n:0},
  {name:'Husky',info:'rennt los, nochmal drücken: Knall',n:2},
  {name:'Schleuder',info:'2 gerade Schüsse',n:4},
  {name:'Fischklatsche',info:'Nahkampf, schleudert weg'},
@@ -565,7 +579,7 @@ function setWeapon(n){
   cursor=WEAP[n].target&&turn?{x:turn.x+turn.face*200,y:turn.y-160}:null;
   ammoLabel();
 }
-const ROWS=[[0,1,2,17,7],[4,5,20,9,3,8],[18,16,6,12],[14,15,19,10,11,13]];
+const ROWS=[[0,1,17,7],[4,5,20,9,3,8],[18,16,6,12],[14,15,19,10,11,13]];
 let sel=0,icons=null;
 function makeIcons(){ // Symbole einmal zeichnen
   const game=ctx;
@@ -596,7 +610,15 @@ function makeIcons(){ // Symbole einmal zeichnen
     if(i===CONE)ctxScale(1.7,()=>cone(0,0,.4));
     if(i===SUPER)ctxScale(.95,()=>superHusky(-2,4,-.35,0));
     if(i===JET)ctxScale(1.1,()=>sled(0,8,1,1));
-    if(i===POKE){ctx.rotate(-.15);poke(-14,2,1.5)}
+    if(i===POKE){ // Hand schubst jemanden von der Kante
+      ctx.translate(-1,-2);ctx.scale(.84,.84);
+      ctx.fillStyle='#8cc4ea';ctx.strokeStyle='#2c5f8c';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(-36,13,38,24,5);ctx.fill();ctx.stroke();
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.roundRect(-36,11,39,7,3.5);ctx.fill();
+      ctx.save();ctx.translate(9,14);ctx.rotate(.5);ctx.scale(.68,.68);TEAMS[1].draw({face:1,seed:60});ctx.restore();
+      poke(-31,-4,1.05);
+      ctx.strokeStyle='#ff7a2e';ctx.fillStyle='#ff7a2e';ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(12,20);ctx.quadraticCurveTo(21,19,22,24);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(15,23);ctx.lineTo(29,23);ctx.lineTo(22,32);ctx.closePath();ctx.fill();
+    }
     return c;
   });
   ctx=game;
@@ -701,7 +723,7 @@ function pick(i){if(ammo[team][i]<=0)return;setWeapon(i);sfx('klick');arsenal(fa
 function arsenal(open){
   if(open&&(phase!=='aim'||shells||rope||jet||isAI()))return;
   menuOpen=open;held.clear();axes();charge=null;aim=null;
-  $('arsenal').classList.toggle('open',open);
+  $('arsenal').classList.toggle('open',open);actSince=performance.now(); // Doppeltipp auf eine Waffe löst sie nicht aus
   if(!open)return;
   if(!icons)makeIcons();
   const box=$('rows');box.innerHTML='';
@@ -827,7 +849,7 @@ function trigger(){ // Waffen ohne Aufladen
 function ammoLabel(){ // Bild statt Name, damit nichts doppelt neben dem Aktionsknopf steht
   const n=ammo[team][weapon],g=$('wicon').getContext('2d');if(!icons)makeIcons();
   g.clearRect(0,0,128,128);g.drawImage(icons[weapon],0,0);
-  $('wnum').textContent=isFinite(n)?n+'×':'∞';$('wbtn').setAttribute('aria-label','Waffe wählen, jetzt: '+WEAP[weapon].name);
+  $('wnum').textContent=isFinite(n)?n:'';$('wbtn').setAttribute('aria-label','Waffe wählen, jetzt: '+WEAP[weapon].name);
 }
 
 // ---------- Physik ----------
@@ -1005,6 +1027,17 @@ function stepShot(s){
   return true;
 }
 const FALL_SAFE=8.8; // etwa 150 Pixel Höhe sind ungefährlich, jeder Sprung bleibt darunter
+// Ab knapp 60 Grad hält der Hang niemanden mehr
+const steep=(u,dir)=>!hits(u.x+dir*6,u.y+10)&&!hits(u.x+dir*12,u.y+20)&&!hits(u.x+dir*18,u.y+30);
+function slipDown(u,ny){ // rutscht am Steilhang weiter, statt darauf zu landen
+  const first=u.vx<0?-1:1;
+  for(const dir of[first,-first])if(steep(u,dir))for(let k=1;k<=3;k++)if(!hits(u.x+dir*k,ny)){
+    u.x+=dir*k;u.y=ny;u.vx=dir*.6;u.vy*=.995;
+    if(t%5===0)parts.push({x:u.x-dir*8,y:u.y,vx:-dir*rnd(.2,1),vy:-rnd(.3,1.2),life:18,max:18,kind:'puff',r:6});
+    return true;
+  }
+  return false;
+}
 function stepUnit(u){
   if(!u.alive||u.drilling||u.rope)return;
   if(!u.air&&!hits(u.x,u.y+2))u.air=true;
@@ -1018,6 +1051,7 @@ function stepUnit(u){
       if(!hits(u.x,ny))u.y=ny;
       else{
         if(u.vy>0){
+          if(!u.fresh&&slipDown(u,ny))continue;
           const hard=u.vy-FALL_SAFE;
           u.air=false;u.slide=onIce(u.x,u.y)?u.vx:0;u.vx=0;u.vy=0;
           if(hard>0&&!u.fresh){damage(u,Math.max(3,Math.round(hard*8)),true);puff(u.x,u.y,18);shake=Math.max(shake,6);sfx('abprall')}
@@ -1045,7 +1079,9 @@ function walkStep(u,dir){
   free=null;
   if(u.air)return;
   if(u===turn)acted=true;
-  u.face=dir;slideStep(u,dir*1.3);
+  u.face=dir;
+  if(steep(u,dir)){u.x+=hits(u.x+dir*1.3,u.y)?0:dir*1.3;u.air=true;u.slide=0;u.vx=dir*1.3;u.vy=.5;return} // zu steil zum Gehen
+  slideStep(u,dir*1.3);
   u.slide=onIce(u.x,u.y)?dir*1.6:0;
 }
 function stepProp(p){
@@ -1099,6 +1135,7 @@ function stepCamera(){
   if(!f)return;
   if(shot.length||camHold)free=null;
   if(free&&!overview){ // selbst verschoben: Bild bleibt stehen
+    if(glide&&!pan){panBy(glide.x,glide.y);glide.x*=.93;glide.y*=.93;if(Math.hypot(glide.x,glide.y)<.3)glide=null}
     const hw=VW/2/cam.z,hh=VH/2/cam.z;cam.z+=(zoom-cam.z)*.2;
     cam.x=hw*2>=W?W/2:Math.max(hw,Math.min(W-hw,cam.x));cam.y=Math.min(H-hh,Math.max(hh-500,cam.y));return;
   }
@@ -1204,8 +1241,8 @@ function makePlan(){
 }
 function safeAhead(dir){ // nicht ins Wasser, in Abgründe oder auf Minen laufen
   const x=turn.x+dir*22;let y=turn.y-24;
-  while(y<turn.y+90&&!solid(x,y))y++;
-  return y<turn.y+90&&y<water-12&&!props.some(p=>p.kind==='mine'&&Math.abs(p.x-(turn.x+dir*50))<34&&Math.abs(p.y-turn.y)<60);
+  while(y<turn.y+70&&!solid(x,y))y++;
+  return y<turn.y+70&&y<water-12&&!props.some(p=>p.kind==='mine'&&Math.abs(p.x-(turn.x+dir*50))<34&&Math.abs(p.y-turn.y)<60);
 }
 function aiStep(){
   if(!isAI()){if(ai){ai=null;walk=0}return}
@@ -1485,12 +1522,15 @@ function drawProp(p){
   }
   ctx.restore();
 }
-function husky(x,y,dir,run){
+function husky(x,y,dir,run,fly){
   ctx.save();ctx.translate(x,y);ctx.scale(dir,1);const s=Math.sin(run/3)*6;
   ctx.strokeStyle='#3c4560';ctx.lineWidth=5;ctx.lineCap='round';
-  for(const[a,b]of[[-12,s],[-6,-s],[8,-s],[14,s]]){ctx.beginPath();ctx.moveTo(a,-10);ctx.lineTo(a+b,1);ctx.stroke()}
+  if(fly){ // Heldenpose: Vorderpfoten nach vorn, Hinterbeine nach hinten gestreckt
+    const w=Math.sin(run/5)*1.5;
+    for(const[x1,y1,x2,y2]of[[-13,-13,-34,-9+w],[-11,-9,-31,-2-w],[11,-13,37,-13-w],[9,-8,34,-5+w]]){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
+  }else for(const[a,b]of[[-12,s],[-6,-s],[8,-s],[14,s]]){ctx.beginPath();ctx.moveTo(a,-10);ctx.lineTo(a+b,1);ctx.stroke()}
   blob(0,-14,19,10,'#7c8aa8','#2a3148');blob(2,-10,13,6,'#fff');
-  ctx.strokeStyle='#7c8aa8';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(-16,-18);ctx.quadraticCurveTo(-30,-24,-24,-36);ctx.stroke();
+  ctx.strokeStyle='#7c8aa8';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(-16,-18);if(fly)ctx.quadraticCurveTo(-28,-20,-39,-17+s*.4);else ctx.quadraticCurveTo(-30,-24,-24,-36);ctx.stroke();
   blob(17,-24,11,10,'#7c8aa8','#2a3148');blob(21,-21,8,6,'#fff');blob(28,-22,3,3,'#111');blob(19,-27,2.5,2.5,'#6fd3ff','#111');
   ctx.fillStyle='#7c8aa8';ctx.beginPath();ctx.moveTo(10,-30);ctx.lineTo(13,-43);ctx.lineTo(19,-33);ctx.fill();
   ctx.restore();
@@ -1523,9 +1563,11 @@ function cone(x,y,spin,k=1){
 }
 function superHusky(x,y,a,run){
   ctx.save();ctx.translate(x,y);if(Math.cos(a)<0){ctx.scale(-1,1);a=Math.PI-a}ctx.rotate(a);
-  const w=Math.sin(run/4)*4;ctx.fillStyle='#e2362b';ctx.strokeStyle='#7c1610';ctx.lineWidth=2;
-  ctx.beginPath();ctx.moveTo(10,-12);ctx.quadraticCurveTo(-12,-24+w,-36,-14+w);ctx.lineTo(-33,4-w);ctx.quadraticCurveTo(-12,-6,8,0);ctx.closePath();ctx.fill();ctx.stroke();
-  husky(0,15,1,run);ctx.restore();
+  const w=Math.sin(run/4)*4;
+  husky(0,15,1,run,true);
+  ctx.fillStyle='#e2362b';ctx.strokeStyle='#7c1610';ctx.lineWidth=2; // Umhang weht über dem Rücken
+  ctx.beginPath();ctx.moveTo(9,-13);ctx.quadraticCurveTo(-14,-27+w,-42,-20+w);ctx.lineTo(-38,-6-w*.6);ctx.quadraticCurveTo(-14,-6,6,-4);ctx.closePath();ctx.fill();ctx.stroke();
+  blob(8,-8,3.5,5,'#ffcf3f','#7c5606');ctx.restore();
 }
 function sled(x,y,face,fire){
   ctx.save();ctx.translate(x,y);ctx.scale(face,1);
@@ -1580,15 +1622,18 @@ function drillTool(spin){ // Bohrmaschine, zeigt nach rechts
 }
 function fish(x,y){blob(x,y-14,11,28,'#8fb3c9','#27465c');ctx.fillStyle='#6f93ab';ctx.beginPath();ctx.moveTo(x,y+10);ctx.lineTo(x-14,y+28);ctx.lineTo(x+14,y+28);ctx.fill();blob(x-2,y-30,3,3,'#111')}
 function touchButtons(){
-  const show=phase==='aim'&&(weapon===1||weapon===CONE||weapon===11)&&!isAI(),b=$('fuse'),txt=show?(weapon!==11?'Zünder '+fuseSec+' s':'Neigung '+fuseSec):'';
+  const show=phase==='aim'&&(weapon===1||weapon===CONE||weapon===11)&&!isAI(),b=$('fuse'),txt=show?(weapon!==11?'⏱ '+fuseSec+' s':'Neigung '+fuseSec):'';
   if(b.textContent!==txt)b.textContent=txt;
   b.style.display=show?'':'none';
   $('ropeDown').style.display=rope&&!isAI()?'':'none';$('ropeUp').style.display=(rope||jet)&&!isAI()?'':'none';
   const tied=rope||jet,drop=tied&&phase==='aim'&&!isAI();
   $('dropBomb').style.display=drop&&ammo[team][1]>0?'':'none';$('dropBarrel').style.display=drop&&ammo[team][8]>0?'':'none';
-  $('wbtn').style.display=$('jump').style.display=tied?'none':''; // am Seil Platz schaffen
+  // Waffenwahl bleibt immer an derselben Stelle, sonst trifft man aus Versehen den Aktionsknopf
+  $('wbtn').classList.toggle('off',phase!=='aim'||!!shells||!!tied||isAI());
+  $('jump').style.visibility=tied?'hidden':'';$('jump').style.display=tied&&innerWidth<600?'none':'';
   $('swap').style.display=canSwitch()?'':'none';
   $('top').style.display=phase==='menu'||phase==='over'||paused?'none':'flex';
+  $('home').style.display=free&&!overview&&!shot.length&&turn&&Math.hypot(cam.x-turn.x,cam.y-turn.y)>220?'':'none';
   $('cancel').style.display=aim?'flex':'none';$('cancel').classList.toggle('hot',!!(aim&&aim.over));
   const a=$('act'),at=actionLabel();
   if(a.textContent!==at){a.textContent=at;a.style.display=at?'':'none';actSince=performance.now()}
@@ -1649,7 +1694,7 @@ function drawSnow(front){
 let lifeUp=false,lifeA=1;
 function drawLife(){
   const k=Math.max(1,Math.min(1.4,.62/sc)),cw=330,rh=36,rows=Math.ceil(play.length/2),w=(cw*2+12)*k,h=(rh*rows+8)*k,x0=VW/2-w/2;
-  const cv0=cv.getBoundingClientRect(),bars=[...document.querySelectorAll('.bar')].map(b=>b.getBoundingClientRect()).filter(b=>b.width);
+  const cv0=cv.getBoundingClientRect(),bars=[...document.querySelectorAll('#move,#keys')].map(b=>b.getBoundingClientRect()).filter(b=>b.width);
   let top=VH;
   for(const b of bars){
     const l=(b.left-cv0.left)/sc,r=(b.right-cv0.left)/sc;top=Math.min(top,(b.top-cv0.top)/sc);
@@ -1712,6 +1757,11 @@ function draw(){
     if(u===turn&&jet){
       sled(u.x,u.y-2,u.vf||u.face,jet.on);
       ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(u.x-42,u.y+16,84,12);ctx.fillStyle=jet.fuel<25?'#ff6b5e':'#6fd3ff';ctx.fillRect(u.x-40,u.y+18,80*Math.max(0,jet.fuel)/100,8);
+    }
+    if(u===turn&&phase==='aim'&&byTouch&&!aim&&!isAI()&&!u.air&&!rope&&aimable()&&!needTarget()){ // hier ansetzen zum Zielen
+      const r=aimRadius()/sc/cam.z,k=.5+Math.sin(t/16)*.5;
+      ctx.save();ctx.strokeStyle='rgba(255,255,255,'+(.35+k*.35)+')';ctx.fillStyle='rgba(255,255,255,.08)';ctx.lineWidth=4;ctx.setLineDash([14,11]);ctx.lineDashOffset=-t/4;
+      ctx.beginPath();ctx.arc(u.x,u.y-R,r,0,7);ctx.fill();ctx.stroke();ctx.restore();
     }
     if(u===turn&&phase==='aim')held3(u);
     label(Math.max(0,u.hp),u.x,u.y-72,'#fff',20);label(u.name,u.x,u.y-94,TEAMS[u.team].txt,18);
@@ -1787,8 +1837,36 @@ function toWorld(e){const b=cv.getBoundingClientRect();return{x:cam.x+((e.client
 function aimVec(e){
   const dx=(aim.x-e.clientX)/sc,dy=(aim.y-e.clientY)/sc,d=Math.hypot(dx,dy);
   if(d<25)return null;
-  const p=Math.min(d,260)/260*19;return[dx/d*p,dy/d*p];
+  let full=260;
+  if(aim.touch){ // steht die Figur nah am Rand, reicht ein kürzerer Zug für volle Kraft
+    const ux=-dx/d,uy=-dy/d,rx=ux>0?(innerWidth-14-aim.x)/ux:ux<0?(14-aim.x)/ux:1e9,ry=uy>0?(innerHeight-14-aim.y)/uy:uy<0?(14-aim.y)/uy:1e9;
+    full=Math.max(90,Math.min(260,Math.min(rx,ry)/sc));
+  }
+  const p=Math.min(d,full)/full*19;return[dx/d*p,dy/d*p];
 }
+// Fingersteuerung: von der Figur aus ziehen zielt, sonst verschiebt ein Finger das Bild
+let pan=null,glide=null,panTips=0;
+const aimable=()=>!!WEAP[weapon].power||weapon===4||weapon===9||weapon===HOOK;
+const aimRadius=()=>Math.max(58,95*sc*cam.z); // in Bildschirmpunkten
+function onFigure(e){const p=toWorld(e);return Math.hypot(p.x-turn.x,p.y-turn.y+R)*sc*cam.z<aimRadius()}
+function startPan(id,x,y){pan={id,x,y,sx:x,sy:y,on:false,vx:0,vy:0,at:performance.now()};glide=null}
+function movePan(e){
+  if(!pan||e.pointerId!==pan.id||fingers.size>1)return;
+  if(!pan.on){
+    if(Math.hypot(e.clientX-pan.sx,e.clientY-pan.sy)<9)return;
+    pan.on=true;tap=null;pan.x=e.clientX;pan.y=e.clientY;
+    if(phase==='aim'&&!isAI()&&aimable()&&!needTarget()&&panTips++<2)say('Zum Zielen bei der Figur ziehen');
+  }
+  const dx=e.clientX-pan.x,dy=e.clientY-pan.y,now=performance.now(),dt=Math.max(4,now-pan.at);
+  pan.x=e.clientX;pan.y=e.clientY;pan.at=now;pan.vx=pan.vx*.6+dx/dt*16.7*.4;pan.vy=pan.vy*.6+dy/dt*16.7*.4;
+  if(!shot.length)panBy(dx,dy);
+}
+function endPan(e,cancel){
+  if(!pan||e.pointerId!==pan.id)return;
+  if(pan.on&&!cancel&&performance.now()-pan.at<70&&Math.hypot(pan.vx,pan.vy)>1.5)glide={x:pan.vx,y:pan.vy};
+  pan=null;
+}
+function goHome(){free=null;glide=null;overview=false}
 function overCancel(e){ // ✕ zählt erst, wenn der Finger einmal außerhalb war
   const b=$('cancel').getBoundingClientRect(),hit=b.width>0&&Math.hypot(e.clientX-(b.left+b.width/2),e.clientY-(b.top+b.height/2))<54;
   if(!hit)aim.left=true;return hit&&!!aim.left;
@@ -1806,14 +1884,27 @@ cv.addEventListener('pointerdown',e=>{
   if(menuOpen||phase==='menu'||phase==='over')return;
   fingers.set(e.pointerId,{x:e.clientX,y:e.clientY,pan:e.button===1});
   if(e.button===1){e.preventDefault();cv.setPointerCapture(e.pointerId);return}
-  if(fingers.size>1){aim=null;tap=null;charge=null;return} // zweiter Finger: nur Kamera
+  if(fingers.size>1){aim=null;tap=null;charge=null;pan=null;glide=null;return} // zweiter Finger: Zoom
+  const touch=e.pointerType!=='mouse';
+  if(touch){
+    cv.setPointerCapture(e.pointerId);glide=null;
+    if(!isAI()&&boom())return;
+    if(jet)return;
+    const go=!isAI()&&phase==='aim'&&aimable()&&!needTarget()&&onFigure(e);
+    if(!go){
+      if(rope)return;
+      startPan(e.pointerId,e.clientX,e.clientY);
+      if(!isAI()&&needTarget())tap={id:e.pointerId,x:e.clientX,y:e.clientY};
+      return;
+    }
+  }
   if(e.button!==0||isAI())return;
   if(boom()){return}
   if(jet)return;
   if(rope){dropRope()} // loslassen; Ziehen danach wirft den Haken neu
   if(phase!=='aim'||turn.air&&!WEAP[weapon].target&&weapon!==HOOK||aim)return;
   if(needTarget()){tap={id:e.pointerId,x:e.clientX,y:e.clientY};return}
-  aim={x:e.clientX,y:e.clientY,id:e.pointerId,v:null};cv.setPointerCapture(e.pointerId);
+  aim={x:e.clientX,y:e.clientY,id:e.pointerId,v:null,touch};cv.setPointerCapture(e.pointerId);
 });
 cv.addEventListener('pointermove',e=>{
   const f=fingers.get(e.pointerId);if(!f)return;
@@ -1821,10 +1912,11 @@ cv.addEventListener('pointermove',e=>{
   if(fingers.size===2){
     const o=two();f.x=e.clientX;f.y=e.clientY;const n=two();
     panBy(n.x-o.x,n.y-o.y);zoom=cam.z=Math.max(.5,Math.min(1.5,cam.z*n.d/o.d));
-  }else{f.x=e.clientX;f.y=e.clientY}
+  }else{f.x=e.clientX;f.y=e.clientY;movePan(e)}
 });
 for(const ev of['pointerup','pointercancel'])addEventListener(ev,e=>{
-  fingers.delete(e.pointerId);
+  const had=fingers.delete(e.pointerId);endPan(e,ev==='pointercancel');
+  if(had&&fingers.size===1&&!aim&&e.pointerType!=='mouse'){const[id,f]=[...fingers][0];startPan(id,f.x,f.y)} // nach dem Zoomen weiterschieben
   if(tap&&e.pointerId===tap.id){
     if(ev==='pointerup'&&phase==='aim'&&needTarget()&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<24){const p=toWorld(e);chooseTarget(p.x,p.y)}
     tap=null;
@@ -1858,14 +1950,22 @@ for(const[id,key]of[['ropeUp','ArrowUp'],['ropeDown','ArrowDown']]){
   b.addEventListener('pointerdown',e=>{held.add(key);b.setPointerCapture(e.pointerId)});
   for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{held.delete(key);axes()});
 }
-$('wbtn').addEventListener('click',()=>{arsenal(true);$('wbtn').blur()});
+function onTap(id,fn){ // zählt auch mit zweitem Finger auf dem Bild oder etwas verwackelt
+  const b=$(id);b.addEventListener('click',()=>{fn();b.blur()});
+  b.addEventListener('touchend',e=>{
+    e.preventDefault();const p=e.changedTouches[0],r=b.getBoundingClientRect();
+    if(p.clientX>r.left-15&&p.clientX<r.right+15&&p.clientY>r.top-15&&p.clientY<r.bottom+15)fn();
+  });
+}
+onTap('home',goHome);
+onTap('wbtn',()=>{if(!menuOpen)arsenal(true)});
 $('snd').addEventListener('click',()=>{audioStart();setMuted(!muted);$('snd').blur()});
 setMuted(muted);
 addEventListener('pointerdown',()=>{if(ac)audioStart()});
 $('dropBomb').addEventListener('click',()=>ropeDrop(1));
 $('dropBarrel').addEventListener('click',()=>ropeDrop(8));
 $('swap').addEventListener('click',()=>{switchUnit();$('swap').blur()});
-$('fuse').addEventListener('click',()=>{fuseSec=fuseSec%5+1;sfx('klick');$('fuse').blur()});
+onTap('fuse',()=>{fuseSec=fuseSec%5+1;sfx('klick')});
 if(!document.fullscreenEnabled)$('full').style.display='none';
 $('act').addEventListener('pointerdown',e=>{e.preventDefault();doAction()});
 $('full').addEventListener('click',()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p&&p.catch(()=>say('Vollbild geht hier nicht'));$('full').blur()});

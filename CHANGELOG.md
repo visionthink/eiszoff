@@ -1,5 +1,25 @@
 # Versionen von Eiszoff
 
+## 2.9 (26.12.2026)
+
+- Steile Hänge: Ab knapp 60 Grad rutschen die Figuren ab, tiefe Stürze tun dabei weh
+
+## 2.8 (26.12.2026)
+
+- Der Super-Husky fliegt jetzt gestreckt, statt in der Luft zu laufen
+- Hagelsack entfernt, die Zapfenbombe macht fast dasselbe
+- Neues Symbol für den Stups
+
+## 2.7 (26.12.2026)
+
+- Am Tablet: Ein Finger verschiebt das Bild, zwei zoomen. Gezielt wird aus dem Kreis um die Figur
+- Knopf „Zur Figur“ bringt das Bild zurück
+
+## 2.6 (26.12.2026)
+
+- Neuer Waffenknopf mit festem Platz über „Sprung“: Er rutscht nicht mehr weg, wenn der gelbe Aktionsknopf erscheint
+- Tippen klappt auch, während ein zweiter Finger läuft
+
 ## 2.5 (26.12.2026)
 
 - Voreinstellung: ein Mensch gegen einen leichten Computer
