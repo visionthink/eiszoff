@@ -1,5 +1,11 @@
 # Versionen von Eiszoff
 
+## 3.0 (29.12.2026)
+
+- Aus dem laufenden Spiel zurück ins Menü: Pause, dann „Zum Menü“ (zweimal tippen)
+- Einstellungen, Landschaft: viele Inseln oder zusammenhängendes Land wählbar, zufällig oder fest
+- Neue Landschaft: Hügelland
+
 ## 2.9 (26.12.2026)
 
 - Steile Hänge: Ab knapp 60 Grad rutschen die Figuren ab, tiefe Stürze tun dabei weh

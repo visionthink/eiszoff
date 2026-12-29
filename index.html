@@ -62,7 +62,7 @@ summary{cursor:pointer;font-weight:700;padding:6px}
 #awards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0;text-align:left}
 #awards div{display:grid;grid-template-columns:34px 1fr;border-left:5px solid var(--c);background:#eef3fb;border-radius:10px;padding:6px 10px;line-height:1.25;font-size:14px}
 #awards i{font-style:normal;font-size:20px;grid-row:span 3;align-self:center}#awards small{opacity:.7}#awards b{grid-column:2}#awards span{grid-column:2}
-#panel #toMenu{background:#e6ebf3}
+#panel #toMenu,#panel #quit{background:#e6ebf3}#panel #quit.sure{background:#e2483d;color:#fff}
 #panel h1{font-size:clamp(34px,7vmin,52px);margin:0}#panel h2{margin:0 0 .6em}
 #text{opacity:.65;font-size:14px}
 #cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
@@ -115,7 +115,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;text-align:left;font
     <p id="text">Antippen: Mensch, Computer oder Pause</p>
     <div id="cards"></div>
     <button id="start">Los geht's</button>
-    <nav><button type="button" data-go="set">⚙ Einstellungen</button><button type="button" data-go="help">? Anleitung</button><button type="button" data-go="news">Version 2.9</button></nav>
+    <nav><button type="button" data-go="set">⚙ Einstellungen</button><button type="button" data-go="help">? Anleitung</button><button type="button" data-go="news">Version 3.0</button></nav>
   </section>
   <section class="v-set">
     <h2>Einstellungen</h2>
@@ -123,7 +123,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;text-align:left;font
       <label>Figuren je Team<select id="oTeam"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label>
       <label>Energie<select id="oHp"><option>50</option><option selected>100</option><option>150</option><option>200</option></select></label>
       <label>Zugzeit<select id="oTime"><option value="20">20 s</option><option value="40" selected>40 s</option><option value="60">60 s</option><option value="90">90 s</option></select></label>
-      <label>Landschaft<select id="oLand"><option value="-1">Zufall</option></select></label>
+      <label>Landschaft<select id="oLand"><option value="-1">Zufall: alles</option></select></label>
     </div>
     <details id="names"><summary>Namen ändern</summary><div id="fields"></div></details>
     <button type="button" data-go="main">Fertig</button>
@@ -140,7 +140,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;text-align:left;font
       <dt>Waffen</dt><dd>Q, Rechtsklick oder Waffenknopf (F1–F4: schnell)</dd>
       <dt>Figur wechseln</dt><dd>Tab oder „⇄ Figur“, bevor du dich bewegst</dd>
       <dt>Umsehen</dt><dd>ein Finger schiebt, zwei zoomen · Mausrad · M: Karte</dd>
-      <dt>Pause</dt><dd>P oder ❚❚ oben links</dd>
+      <dt>Pause</dt><dd>P oder ❚❚ oben links, von dort auch zurück ins Menü</dd>
       <dt>Ton</dt><dd>N oder 🔊</dd>
     </dl>
     <button type="button" data-go="main">Zurück</button>
@@ -154,11 +154,11 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;text-align:left;font
   <section class="v-pause">
     <h2>Pause</h2>
     <p>Das Spiel und die Zugzeit sind angehalten.</p>
-    <button type="button" id="resume">Weiter</button>
+    <button type="button" id="resume">Weiter</button> <button type="button" id="quit">Zum Menü</button>
   </section>
   <section class="v-news">
     <h2>Was ist neu?</h2>
-    <div id="news"><b>Version 2.9</b> · 26.12.2026<ul><li>Steile Hänge: Ab knapp 60 Grad rutschen die Figuren ab, tiefe Stürze tun dabei weh</li></ul><b>Version 2.8</b> · 26.12.2026<ul><li>Der Super-Husky fliegt jetzt gestreckt, statt in der Luft zu laufen</li><li>Hagelsack entfernt, die Zapfenbombe macht fast dasselbe</li><li>Neues Symbol für den Stups</li></ul><b>Version 2.7</b> · 26.12.2026<ul><li>Am Tablet: Ein Finger verschiebt das Bild, zwei zoomen. Gezielt wird aus dem Kreis um die Figur</li><li>Knopf „Zur Figur“ bringt das Bild zurück</li></ul><b>Version 2.6</b> · 26.12.2026<ul><li>Neuer Waffenknopf mit festem Platz über „Sprung“: Er rutscht nicht mehr weg, wenn der gelbe Aktionsknopf erscheint</li><li>Tippen klappt auch, während ein zweiter Finger läuft</li></ul><b>Version 2.5</b> · 26.12.2026<ul><li>Voreinstellung: ein Mensch gegen einen leichten Computer</li><li>Den ersten Zug hat immer ein Mensch</li></ul><b>Version 2.4</b> · 25.12.2026<ul><li>Weniger Bomben im Inventar: 5 Eisbomben statt unbegrenzt, 2 statt 3 Hagelsäcke, 1 statt 2 Frostfässer</li><li>Minen und Fässer auf der Karte wieder wie vorher</li></ul><b>Version 2.3</b> · 25.12.2026<ul><li>Weniger Minen und Fässer auf der Karte (in 2.4 zurückgenommen)</li></ul><b>Version 2.2</b> · 25.12.2026<ul><li>Der Waffenknopf zeigt ein Bild statt des Namens, damit er nicht mit dem Aktionsknopf verwechselt wird</li></ul><b>Version 2.1</b> · 25.12.2026<ul><li>Bessere Tippsteuerung: links laufen und lenken, rechts Sprung, Schub, Seil und ein Aktionsknopf</li><li>Wurf abbrechen: beim Zielen auf ✕ loslassen</li><li>Ton, Vollbild und Karte sitzen jetzt oben neben der Pause</li></ul><b>Version 2.0</b> · 25.12.2026<ul><li>Fünf neue Waffen: Christbaumkugel, Zapfenbombe, Super-Husky, Raketenschlitten und Stups</li></ul><b>Version 1.9</b> · 25.12.2026<ul><li>Figuren stehen ruhig: kein Zittern mehr bei wenig Energie, nur noch Schweißtropfen</li><li>Zuschauer drehen sich nicht mehr hektisch hin und her</li><li>Bohrer ist jetzt als Bohrmaschine zu erkennen, im Menü und im Spiel</li></ul><b>Version 1.8</b> · 25.12.2026<ul><li>Lebendige Figuren: Sie jubeln, zittern bei wenig Energie (in 1.9 zurückgenommen) und schauen Geschossen hinterher</li><li>Zeitlupe, wenn ein Team ausscheidet</li><li>Siegerehrung mit den besten und peinlichsten Momenten</li></ul><b>Version 1.7</b> · 25.12.2026<ul><li>Lebensanzeige flacher und unten in der Mitte, durchsichtig, wenn etwas dahinter ist</li></ul><b>Version 1.6</b> · 25.12.2026<ul><li>Pause: Knopf ❚❚ oben links oder Taste P</li></ul><b>Version 1.5</b> · 25.12.2026<ul><li>Natürlicherer Schneefall: Flocken taumeln, folgen dem Wind und fallen auch im Vordergrund</li><li>Boden und Krater wieder im gewohnten Stil</li></ul><b>Version 1.4</b> · 25.12.2026<ul><li>Neuer Look für Boden und Krater (in 1.5 zurückgenommen)</li></ul><b>Version 1.3</b> · 25.12.2026<ul><li>Aufgeräumtes Startmenü mit Teamkarten</li></ul><b>Version 1.2</b> · 25.12.2026<ul><li>Figur wechseln zu Beginn des Zuges (Tab oder „⇄ Figur“)</li><li>Bis zu vier Teams, neu: Robben und Hasen</li><li>Jedes Team: Mensch oder Computer</li><li>Eisbombe und Frostfass bleiben auf Köpfen liegen</li><li>Versionsanzeige und „Was ist neu“</li></ul><b>Version 1.1</b> · 25.12.2026<ul><li>Als App installierbar</li><li>Enterhaken und Bungee-Seil</li><li>Vom Seil Eisbombe oder Frostfass abwerfen</li></ul><b>Version 1.0</b> · 24.12.2026<ul><li>Erste Version: Schneeballschlacht mit Waffenmenü, sechs Landschaften, Computergegner, eigenen Namen und Eisgräbern</li></ul></div>
+    <div id="news"><b>Version 3.0</b> · 29.12.2026<ul><li>Aus dem laufenden Spiel zurück ins Menü: Pause, dann „Zum Menü“</li><li>Einstellungen, Landschaft: viele Inseln oder zusammenhängendes Land wählbar</li><li>Neue Landschaft: Hügelland</li></ul><b>Version 2.9</b> · 26.12.2026<ul><li>Steile Hänge: Ab knapp 60 Grad rutschen die Figuren ab, tiefe Stürze tun dabei weh</li></ul><b>Version 2.8</b> · 26.12.2026<ul><li>Der Super-Husky fliegt jetzt gestreckt, statt in der Luft zu laufen</li><li>Hagelsack entfernt, die Zapfenbombe macht fast dasselbe</li><li>Neues Symbol für den Stups</li></ul><b>Version 2.7</b> · 26.12.2026<ul><li>Am Tablet: Ein Finger verschiebt das Bild, zwei zoomen. Gezielt wird aus dem Kreis um die Figur</li><li>Knopf „Zur Figur“ bringt das Bild zurück</li></ul><b>Version 2.6</b> · 26.12.2026<ul><li>Neuer Waffenknopf mit festem Platz über „Sprung“: Er rutscht nicht mehr weg, wenn der gelbe Aktionsknopf erscheint</li><li>Tippen klappt auch, während ein zweiter Finger läuft</li></ul><b>Version 2.5</b> · 26.12.2026<ul><li>Voreinstellung: ein Mensch gegen einen leichten Computer</li><li>Den ersten Zug hat immer ein Mensch</li></ul><b>Version 2.4</b> · 25.12.2026<ul><li>Weniger Bomben im Inventar: 5 Eisbomben statt unbegrenzt, 2 statt 3 Hagelsäcke, 1 statt 2 Frostfässer</li><li>Minen und Fässer auf der Karte wieder wie vorher</li></ul><b>Version 2.3</b> · 25.12.2026<ul><li>Weniger Minen und Fässer auf der Karte (in 2.4 zurückgenommen)</li></ul><b>Version 2.2</b> · 25.12.2026<ul><li>Der Waffenknopf zeigt ein Bild statt des Namens, damit er nicht mit dem Aktionsknopf verwechselt wird</li></ul><b>Version 2.1</b> · 25.12.2026<ul><li>Bessere Tippsteuerung: links laufen und lenken, rechts Sprung, Schub, Seil und ein Aktionsknopf</li><li>Wurf abbrechen: beim Zielen auf ✕ loslassen</li><li>Ton, Vollbild und Karte sitzen jetzt oben neben der Pause</li></ul><b>Version 2.0</b> · 25.12.2026<ul><li>Fünf neue Waffen: Christbaumkugel, Zapfenbombe, Super-Husky, Raketenschlitten und Stups</li></ul><b>Version 1.9</b> · 25.12.2026<ul><li>Figuren stehen ruhig: kein Zittern mehr bei wenig Energie, nur noch Schweißtropfen</li><li>Zuschauer drehen sich nicht mehr hektisch hin und her</li><li>Bohrer ist jetzt als Bohrmaschine zu erkennen, im Menü und im Spiel</li></ul><b>Version 1.8</b> · 25.12.2026<ul><li>Lebendige Figuren: Sie jubeln, zittern bei wenig Energie (in 1.9 zurückgenommen) und schauen Geschossen hinterher</li><li>Zeitlupe, wenn ein Team ausscheidet</li><li>Siegerehrung mit den besten und peinlichsten Momenten</li></ul><b>Version 1.7</b> · 25.12.2026<ul><li>Lebensanzeige flacher und unten in der Mitte, durchsichtig, wenn etwas dahinter ist</li></ul><b>Version 1.6</b> · 25.12.2026<ul><li>Pause: Knopf ❚❚ oben links oder Taste P</li></ul><b>Version 1.5</b> · 25.12.2026<ul><li>Natürlicherer Schneefall: Flocken taumeln, folgen dem Wind und fallen auch im Vordergrund</li><li>Boden und Krater wieder im gewohnten Stil</li></ul><b>Version 1.4</b> · 25.12.2026<ul><li>Neuer Look für Boden und Krater (in 1.5 zurückgenommen)</li></ul><b>Version 1.3</b> · 25.12.2026<ul><li>Aufgeräumtes Startmenü mit Teamkarten</li></ul><b>Version 1.2</b> · 25.12.2026<ul><li>Figur wechseln zu Beginn des Zuges (Tab oder „⇄ Figur“)</li><li>Bis zu vier Teams, neu: Robben und Hasen</li><li>Jedes Team: Mensch oder Computer</li><li>Eisbombe und Frostfass bleiben auf Köpfen liegen</li><li>Versionsanzeige und „Was ist neu“</li></ul><b>Version 1.1</b> · 25.12.2026<ul><li>Als App installierbar</li><li>Enterhaken und Bungee-Seil</li><li>Vom Seil Eisbombe oder Frostfass abwerfen</li></ul><b>Version 1.0</b> · 24.12.2026<ul><li>Erste Version: Schneeballschlacht mit Waffenmenü, sechs Landschaften, Computergegner, eigenen Namen und Eisgräbern</li></ul></div>
     <button type="button" data-go="main">Zurück</button>
   </section>
 </div></div>
@@ -313,7 +313,12 @@ function nameFields(){
 const LAST_WORDS=['Mir ist so kalt …','Ich mach ein Nickerchen.','Wer hat den geworfen?!','Das gibt Rache!','Tschüss mit ü!','Sagt Mama, ich war tapfer.','Ich seh Sternchen …','War nur ein Kratzer. Oder?'];
 const WATER_WORDS=['Blubb … blubb!','Huch, ist das frisch!','Sagt den Fischen Hallo!','Ich kann nicht tauchen!'];
 function optionFields(){
-  LANDS.forEach((n,i)=>$('oLand').add(new Option(n,i)));
+  for(const[name,rand,list]of LAND_GROUPS){
+    const g=document.createElement('optgroup');g.label=name;
+    if(rand)g.append(new Option('Zufall: '+name,rand));
+    for(const i of list)g.append(new Option(LANDS[i],i));
+    $('oLand').append(g);
+  }
   try{
     const old=JSON.parse(localStorage.getItem('eiszoff-regeln'))||{};
     if(!old.v&&String(old.seats)==='0,0,-1,-1')delete old.seats; // frühere Voreinstellung einmalig ersetzen
@@ -382,7 +387,8 @@ const onIce=(x,y)=>ice.some(e=>((x-e.x)/e.rx)**2+((y-e.y)/e.ry)**2<1);
 
 // ---------- Welt ----------
 function ellipse(x,y,rx,ry,rot=0){lx.beginPath();lx.ellipse(x,y,rx,ry,rot,0,7);lx.fill()}
-const LANDS=['Inselkette','Großer Gletscher','Höhlenwelt','Zwei Gipfel','Schollenmeer','Eistürme'];
+const LANDS=['Inselkette','Großer Gletscher','Höhlenwelt','Zwei Gipfel','Schollenmeer','Eistürme','Hügelland'];
+const LAND_GROUPS=[['Viele Inseln',-2,[0,4]],['Zusammenhängend',-3,[1,2,6]],['Weitere',0,[3,5]]]; // Name, Wert für Zufall in der Gruppe, Landschaften
 let landType=-1;
 function ground(x0,x1,base,amp,fade=110){ // hügeliger Boden zwischen x0 und x1
   const a=rnd(0,7),b=rnd(0,7),c=rnd(0,7),f=rnd(170,320),g=rnd(70,120);
@@ -410,7 +416,11 @@ function caves(n,y0,y1){
   lx.globalCompositeOperation='source-over';
 }
 function buildShape(){
-  let next=cfg.land;if(!(next>=0&&next<LANDS.length))do{next=Math.random()*LANDS.length|0}while(next===landType);
+  let next=cfg.land;
+  if(!(next>=0&&next<LANDS.length)){
+    const group=LAND_GROUPS.find(g=>g[1]===next),pool=(group?group[2]:[...LANDS.keys()]).filter(i=>i!==landType);
+    next=pool[Math.random()*pool.length|0];
+  }
   landType=next;ice=[];
   if(landType===0){ // Inselkette
     const n=3+(Math.random()*3|0),gap=rnd(90,180),iw=(W-160-(n-1)*gap)/n;
@@ -442,6 +452,9 @@ function buildShape(){
     const n=5+(Math.random()*3|0);
     for(let k=0;k<n;k++){const x=120+k*(W-240)/n;ground(x,x+rnd(180,320),rnd(1080,1180),40,60)}
     floats(9,780,960,90,190);floats(8,500,680);floats(5,260,400,60,120);
+  }else if(landType===6){ // sanfte Hügel ohne Lücke
+    ground(70,W-70,rnd(860,940),rnd(110,160),200);
+    caves(8,1060,1180);floats(5,380,620,70,140);
   }else{ // hohe Eistürme
     const n=7+(Math.random()*3|0);
     for(let k=0;k<n;k++){
@@ -450,6 +463,7 @@ function buildShape(){
     }
     ground(70,W-70,1230,30);caves(6,800,1150);floats(6,300,650,60,110);
   }
+  if(LAND_GROUPS[1][2].includes(landType))ground(70,W-70,1215,12); // Sockel: Höhlen dürfen das Land nicht durchtrennen
 }
 function makeLand(){
   lx.globalCompositeOperation='source-over';lx.clearRect(0,0,W,H);
@@ -1973,9 +1987,17 @@ function setPaused(on){
   if(on===paused||phase==='menu'||phase==='over')return;
   if(on){arsenal(false);tap=null;fingers.clear()}
   paused=on;$('panel').dataset.view=on?'pause':'main';$('overlay').style.display=on?'flex':'none';
+  sureQuit(false);
   if(on)$('resume').focus();else document.activeElement.blur();
   sfx('klick');
 }
+function sureQuit(on){const b=$('quit');b.classList.toggle('sure',on);b.textContent=on?'Wirklich beenden?':'Zum Menü'}
+function quitGame(){ // laufendes Spiel verwerfen, Zustand wie beim Öffnen der Seite
+  phase='menu';paused=false;units=turn=msg=rope=jet=aim=charge=cursor=target=pending=focusU=free=glide=camHold=null;
+  shot=[];parts=[];props=[];graves=[];bubbles=[];slow=flash=shake=shells=walk=0;held.clear();fingers.clear();
+  sureQuit(false);$('panel').dataset.view='main';seatCards();sfx('klick');
+}
+$('quit').addEventListener('click',()=>{if($('quit').classList.contains('sure'))quitGame();else sureQuit(true)}); // zweimal tippen, damit kein Spiel aus Versehen weg ist
 $('pause').addEventListener('click',()=>setPaused(true));
 $('again').addEventListener('click',()=>$('start').click());
 $('toMenu').addEventListener('click',()=>{$('panel').dataset.view='main';seatCards()});
