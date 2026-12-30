@@ -1,5 +1,11 @@
 # Versionen von Eiszoff
 
+## 3.1 (30.12.2026)
+
+- Läuft flüssiger, vor allem am Tablet: Zeichnen auf den sichtbaren Ausschnitt begrenzt, Schrift und Lebensanzeige zwischengespeichert
+- Auflösung sinkt automatisch, wenn das Gerät nicht mitkommt
+- Der Computer plant seinen Zug in kleinen Schritten, ohne dass das Bild stockt
+
 ## 3.0 (29.12.2026)
 
 - Aus dem laufenden Spiel zurück ins Menü: Pause, dann „Zum Menü“ (zweimal tippen)
